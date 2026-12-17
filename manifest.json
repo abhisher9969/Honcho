@@ -1,7 +1,7 @@
 {
   "name": "HONCHO",
   "short_name": "ഹോഞ്ചോ",
-  "description": "HONCHO — Binance BTC & ETH RSI and Price Alert App",
+  "description": "HONCHO Binance BTC & ETH RSI and Price Alert App",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
