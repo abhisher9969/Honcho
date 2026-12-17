@@ -5,14 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HONCHO — ETH RSI & Range Alert</title>
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="theme-color" content="#090d16" />
   <style>
+    :root {
+      --bg-main: #090d16;
+      --bg-panel: #111827;
+      --bg-card: #161f30;
+      --bg-input: #0b101b;
+      --border: #1f293d;
+      --border-strong: #2d3b55;
+      --text-main: #f1f5f9;
+      --text-muted: #8b9bb4;
+      --accent: #3b82f6;
+      --green: #16a34a;
+      --green-bright: #22c55e;
+      --red: #dc2626;
+      --red-bright: #ef4444;
+      --amber: #eab308;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0b1120;
-      color: #f8fafc;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
       margin: 0;
-      padding: 0 14px 24px;
+      padding: 0 12px 24px;
     }
 
     /* Top Running Banner (Moves toward Right side) */
@@ -20,23 +39,22 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      background: linear-gradient(90deg, #1d4ed8, #7c3aed, #dc2626);
-      color: #fff;
+      background: linear-gradient(90deg, #0f172a, #1e293b, #0f172a);
+      border-bottom: 1px solid var(--border-strong);
       overflow: hidden;
       white-space: nowrap;
-      padding: 9px 0;
-      margin: 0 -14px 14px -14px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 7px 0;
+      margin: 0 -12px 10px -12px;
     }
 
     .top-ticker-track {
       display: inline-block;
       padding-left: 100%;
       animation: moveRight 14s linear infinite;
-      font-weight: 700;
-      font-size: 14px;
-      letter-spacing: 0.3px;
+      font-weight: 600;
+      font-size: 13px;
+      color: #60a5fa;
+      letter-spacing: 0.25px;
     }
 
     @keyframes moveRight {
@@ -44,93 +62,221 @@
       100% { transform: translateX(100vw); }
     }
 
-    h2 { margin: 6px 0 10px; font-size: 20px; }
-    h3 { margin: 0 0 8px; font-size: 15px; }
-
-    .card {
-      background: #1e293b;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-      border: 1px solid #334155;
+    /* Delta-style Top Terminal Header */
+    .delta-topbar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
-    .grid {
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #ffffff;
+      background: #1d4ed8;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .pair-tag {
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+
+    .ticker-metrics {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .metric-box {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .metric-lbl {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.4px;
+    }
+
+    .metric-val {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Main Delta Terminal Workspace Grid */
+    .workspace-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: 1fr 340px;
       gap: 10px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      margin: 0 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    canvas {
+      width: 100%;
+      height: 250px;
+      display: block;
+      background: var(--bg-input);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .rsi-canvas {
+      height: 155px;
+    }
+
+    .control-group {
+      margin-bottom: 10px;
     }
 
     label {
       display: block;
-      font-size: 12px;
-      color: #cbd5e1;
-      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
     }
 
     input, select, button {
       width: 100%;
       padding: 8px 10px;
-      margin-top: 4px;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      box-sizing: border-box;
-      font-size: 14px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      font-size: 13px;
+      font-weight: 500;
     }
 
-    input, select { background: #0f172a; color: #fff; }
-    button { background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; border: none; margin-top: 10px; }
-    button:hover { background: #1d4ed8; }
-
-    .btn-sm { width: auto; margin: 0; padding: 6px 12px; font-size: 12px; background: #059669; }
-    .btn-secondary { background: #334155; color: #e2e8f0; }
-    .btn-secondary:hover { background: #475569; }
-    .lang-select { width: auto; margin: 0; padding: 5px 10px; font-size: 12px; }
-
-    .stats-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 10px;
+    input, select {
+      background: var(--bg-input);
+      color: var(--text-main);
     }
 
-    .stat-pill {
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 8px 12px;
-      min-width: 120px;
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
     }
 
-    .stat-lbl { font-size: 11px; color: #94a3b8; display: block; }
-    .stat-val { font-size: 16px; font-weight: 700; }
-
-    .call { color: #22c55e; font-weight: 700; }
-    .put { color: #ef4444; font-weight: 700; }
-    .neutral { color: #facc15; font-weight: 700; }
-
-    canvas {
-      width: 100%;
-      height: 210px;
-      display: block;
-      background: #0f172a;
-      border-radius: 10px;
-      border: 1px solid #334155;
-    }
-
-    .rsi-canvas { height: 150px; }
-
-    .row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
-      flex-wrap: wrap;
     }
 
-    .status-note { font-size: 11px; color: #94a3b8; margin-top: 6px; }
+    button {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      margin-top: 8px;
+      transition: background 0.15s ease;
+    }
+
+    button:hover { background: #2563eb; }
+
+    .btn-sm {
+      width: auto;
+      margin: 0;
+      padding: 6px 10px;
+      font-size: 11px;
+      border-radius: 6px;
+      background: #1e293b;
+      border: 1px solid var(--border-strong);
+      color: #e2e8f0;
+    }
+
+    .btn-sm:hover { background: #273549; }
+
+    .btn-purple {
+      background: #4f46e5;
+      border-color: #6366f1;
+      color: #fff;
+    }
+
+    .btn-purple:hover { background: #4338ca; }
+
+    .btn-secondary {
+      background: #1e293b;
+      border: 1px solid var(--border-strong);
+      color: #cbd5e1;
+    }
+
+    .btn-secondary:hover { background: #283548; }
+
+    .lang-select {
+      width: auto;
+      margin: 0;
+      padding: 5px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+    }
+
+    .call { color: var(--green-bright); font-weight: 700; }
+    .put { color: var(--red-bright); font-weight: 700; }
+    .neutral { color: var(--amber); font-weight: 700; }
+
+    .status-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
@@ -138,107 +284,127 @@
   <!-- Top Running Banner (Moves toward Right side) -->
   <div class="top-ticker-wrap" id="topBanner">
     <div class="top-ticker-track" id="topBannerText">
-      HONCHO LIVE BANNER READY — ETH CHART, RSI (60) & PRICE RANGE ALERTS ACTIVE
+      HONCHO TERMINAL LIVE — ETHUSDT CHART, RSI (60) & PRICE RANGE ALERTS READY
     </div>
   </div>
 
-  <div class="row">
-    <h2 id="appTitle">HONCHO — ETH Chart & RSI</h2>
-    <div style="display:flex; align-items:center; gap:6px;">
+  <!-- Delta-Style Top Header Bar -->
+  <div class="delta-topbar">
+    <div class="brand-group">
+      <span class="brand-badge">HONCHO</span>
+      <span class="pair-tag">ETHUSDT • PERP/SPOT</span>
+      <div class="ticker-metrics">
+        <div class="metric-box">
+          <span class="metric-lbl" id="ethPriceLbl">Last Price</span>
+          <span class="metric-val" id="ethPrice">Loading...</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-lbl" id="ethRsiLbl">RSI</span>
+          <span class="metric-val" id="ethRsi">-</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-lbl" id="ethSigLbl">Signal</span>
+          <span class="metric-val neutral" id="ethSignal">-</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn-sm" id="notifBtn" onclick="requestNotifPermission()">Notify On</button>
+      <button class="btn-sm btn-purple" id="testBtn" onclick="testAllAlerts()">Test Alert</button>
       <select id="appLang" class="lang-select" onchange="onLanguageChange()">
-        <option value="en" selected>English</option>
-        <option value="ml">മലയാളം</option>
+        <option value="en" selected>EN</option>
+        <option value="ml">ML</option>
       </select>
     </div>
   </div>
 
-  <!-- Main Screen: Single ETH Chart + RSI Chart -->
-  <div class="card">
-    <div class="stats-bar">
-      <div class="stat-pill">
-        <span class="stat-lbl" id="ethPriceLbl">ETH Price (ETHUSDT)</span>
-        <span class="stat-val" id="ethPrice">Loading...</span>
+  <!-- Main Workspace: Left Charts + Right Controls -->
+  <div class="workspace-grid">
+    <!-- Left Side: Single ETH Main Chart + RSI Indicator Chart -->
+    <div class="panel">
+      <div class="panel-title">
+        <span id="ethChartTitle">ETHUSDT Chart</span>
+        <span id="tfBadge" style="color:#60a5fa;">1m</span>
       </div>
-      <div class="stat-pill">
-        <span class="stat-lbl" id="ethRsiLbl">RSI</span>
-        <span class="stat-val" id="ethRsi">-</span>
+      <canvas id="ethChartCanvas"></canvas>
+
+      <div class="panel-title" style="margin-top: 12px;">
+        <span id="rsiChartTitle">RSI Indicator</span>
+        <span id="rsiLenBadge" style="color:#c084fc;">LEN 60</span>
       </div>
-      <div class="stat-pill">
-        <span class="stat-lbl" id="ethSigLbl">Signal</span>
-        <span class="stat-val neutral" id="ethSignal">-</span>
-      </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="btn-sm" id="notifBtn" onclick="requestNotifPermission()">Notification On</button>
-        <button class="btn-sm" id="testBtn" style="background:#7c3aed;" onclick="testAllAlerts()">Test Alert</button>
-      </div>
+      <canvas id="rsiChartCanvas" class="rsi-canvas"></canvas>
+
+      <div class="status-note" id="sourceStatus">Data Source: Binance Public API</div>
     </div>
 
-    <h3 id="ethChartTitle">Ethereum Main Chart (ETHUSDT)</h3>
-    <canvas id="ethChartCanvas"></canvas>
+    <!-- Right Side: Editable RSI & Price Range Alert Panel -->
+    <div class="panel">
+      <div class="panel-title">
+        <span id="settingsHeading">Order / Alert Controls</span>
+      </div>
 
-    <h3 id="rsiChartTitle" style="margin-top:12px;">RSI Indicator Chart</h3>
-    <canvas id="rsiChartCanvas" class="rsi-canvas"></canvas>
+      <div class="two-col control-group">
+        <div>
+          <label id="tfLabel">Timeframe</label>
+          <select id="timeframe" onchange="saveAndRefresh()">
+            <option value="1m" selected>1m</option>
+            <option value="3m">3m</option>
+            <option value="5m">5m</option>
+            <option value="10m">10m</option>
+            <option value="15m">15m</option>
+            <option value="20m">20m</option>
+            <option value="4h">4h</option>
+          </select>
+        </div>
+        <div>
+          <label id="rsiLenLabel">RSI Length</label>
+          <input type="number" id="rsiLength" value="60" min="2" max="400" onchange="saveAndRefresh()" />
+        </div>
+      </div>
 
-    <div class="status-note" id="sourceStatus">Data Source: Binance Public API</div>
-  </div>
+      <div class="two-col control-group">
+        <div>
+          <label id="callLvlLabel">CALL Above</label>
+          <input type="number" id="callLevel" value="55" step="0.5" onchange="saveAndRefresh()" />
+        </div>
+        <div>
+          <label id="putLvlLabel">PUT Below</label>
+          <input type="number" id="putLevel" value="46" step="0.5" onchange="saveAndRefresh()" />
+        </div>
+      </div>
 
-  <!-- Editable Settings & Price Range Alert -->
-  <div class="card">
-    <strong id="settingsHeading">Controls, RSI & Editable Price Range Alert</strong>
-    <div class="grid">
-      <div>
-        <label id="tfLabel">Timeframe</label>
-        <select id="timeframe" onchange="saveAndRefresh()">
-          <option value="1m" selected>1m</option>
-          <option value="3m">3m</option>
-          <option value="5m">5m</option>
-          <option value="10m">10m</option>
-          <option value="15m">15m</option>
-          <option value="20m">20m</option>
-          <option value="4h">4h</option>
-        </select>
+      <div class="panel-title" style="margin-top: 12px;">
+        <span id="rangeHeading">Price Range Alert ($)</span>
       </div>
-      <div>
-        <label id="rsiLenLabel">RSI Length (Default 60)</label>
-        <input type="number" id="rsiLength" value="60" min="2" max="400" onchange="saveAndRefresh()" />
-      </div>
-      <div>
-        <label id="callLvlLabel">CALL Above</label>
-        <input type="number" id="callLevel" value="55" step="0.5" onchange="saveAndRefresh()" />
-      </div>
-      <div>
-        <label id="putLvlLabel">PUT Below</label>
-        <input type="number" id="putLevel" value="46" step="0.5" onchange="saveAndRefresh()" />
-      </div>
-    </div>
 
-    <div class="grid" style="margin-top: 8px;">
-      <div>
-        <label id="rangeMinLabel">Price Range Min ($)</label>
-        <input type="number" id="rangeMin" placeholder="e.g. 3100" step="any" onchange="saveAndRefresh()" />
+      <div class="two-col control-group">
+        <div>
+          <label id="rangeMinLabel">Range Min ($)</label>
+          <input type="number" id="rangeMin" placeholder="3100" step="any" onchange="saveAndRefresh()" />
+        </div>
+        <div>
+          <label id="rangeMaxLabel">Range Max ($)</label>
+          <input type="number" id="rangeMax" placeholder="3600" step="any" onchange="saveAndRefresh()" />
+        </div>
       </div>
-      <div>
-        <label id="rangeMaxLabel">Price Range Max ($)</label>
-        <input type="number" id="rangeMax" placeholder="e.g. 3600" step="any" onchange="saveAndRefresh()" />
-      </div>
-      <div>
-        <label id="rangeModeLabel">Range Alert Trigger</label>
+
+      <div class="control-group">
+        <label id="rangeModeLabel">Range Trigger</label>
         <select id="rangeMode" onchange="saveAndRefresh()">
           <option value="inside" selected>Inside Range (Min - Max)</option>
           <option value="outside">Outside Range (&lt; Min or &gt; Max)</option>
         </select>
       </div>
-    </div>
 
-    <div class="grid">
       <button id="saveRefreshBtn" onclick="saveAndRefresh()">Save & Refresh</button>
       <button class="btn-secondary" id="resetBtn" onclick="resetDefaults()">Reset Defaults</button>
     </div>
   </div>
 
   <script>
-    const SETTINGS_KEY = "honcho_eth_rsi_range_settings_v1";
-    const LANG_KEY = "honcho_eth_rsi_range_lang_v1";
+    const SETTINGS_KEY = "honcho_delta_eth_rsi_range_v1";
+    const LANG_KEY = "honcho_delta_eth_rsi_lang_v1";
     const lastTriggered = {};
     let activeHost = "https://api.binance.com";
     let activeTf = "1m";
@@ -254,76 +420,74 @@
     const I18N = {
       en: {
         htmlLang: "en",
-        appTitle: "HONCHO — ETH Chart & RSI",
-        ethPriceLbl: "ETH Price (ETHUSDT)",
+        ethPriceLbl: "Last Price",
         ethRsiLbl: "RSI",
         ethSigLbl: "Signal",
-        notifBtn: "Notification On",
+        notifBtn: "Notify On",
         testBtn: "Test Alert",
-        ethChartTitle: "Ethereum Main Chart (ETHUSDT)",
-        rsiChartTitle: "RSI Indicator Chart",
-        settingsHeading: "Controls, RSI & Editable Price Range Alert",
+        ethChartTitle: "ETHUSDT Chart",
+        rsiChartTitle: "RSI Indicator",
+        settingsHeading: "Order / Alert Controls",
         tfLabel: "Timeframe",
-        rsiLenLabel: "RSI Length (Default 60)",
+        rsiLenLabel: "RSI Length",
         callLvlLabel: "CALL Above",
         putLvlLabel: "PUT Below",
-        rangeMinLabel: "Price Range Min ($)",
-        rangeMaxLabel: "Price Range Max ($)",
-        rangeModeLabel: "Range Alert Trigger",
+        rangeHeading: "Price Range Alert ($)",
+        rangeMinLabel: "Range Min ($)",
+        rangeMaxLabel: "Range Max ($)",
+        rangeModeLabel: "Range Trigger",
         rangeInsideOpt: "Inside Range (Min - Max)",
         rangeOutsideOpt: "Outside Range (< Min or > Max)",
         saveRefreshBtn: "Save & Refresh",
         resetBtn: "Reset Defaults",
-        loading: "Loading...",
-        insufficientData: "Insufficient data",
+        insufficientData: "N/A",
         neutralText: (r) => `NEUTRAL (${r})`,
         callText: (r, l) => `CALL (${r} > ${l})`,
         putText: (r, l) => `PUT (${r} < ${l})`,
-        sourceOk: (host, tf) => `Binance API: ${host} (${tf})`,
-        sourceErr: "Unable to connect to Binance API.",
+        sourceOk: (host, tf) => `Binance Feed: ${host} • TF: ${tf}`,
+        sourceErr: "Binance API connection failed.",
         testAlertMsg: "HONCHO Test Alert: Banner, sound & notification active!",
         callAlertMsg: (tf, r) => `ETHUSDT (${tf}) RSI ${r} — CALL Alert!`,
         putAlertMsg: (tf, r) => `ETHUSDT (${tf}) RSI ${r} — PUT Alert!`,
-        rangeInsideAlert: (p, min, max) => `ETHUSDT $${p} reached Price Range ($${min} - $${max})!`,
-        rangeOutsideAlert: (p, min, max) => `ETHUSDT $${p} moved outside Price Range ($${min} - $${max})!`,
+        rangeInsideAlert: (p, min, max) => `ETHUSDT $${p} entered Range ($${min} - $${max})!`,
+        rangeOutsideAlert: (p, min, max) => `ETHUSDT $${p} exited Range ($${min} - $${max})!`,
         notifUnsupported: "Notifications are not supported in this browser.",
         notifPermMsg: (perm) => "Notification permission: " + perm,
         notifTitle: "HONCHO — ETH Alert"
       },
       ml: {
         htmlLang: "ml",
-        appTitle: "HONCHO — ETH ചാർട്ട് & RSI",
-        ethPriceLbl: "ETH വില (ETHUSDT)",
+        ethPriceLbl: "ഇപ്പോഴത്തെ വില",
         ethRsiLbl: "RSI",
         ethSigLbl: "സിഗ്നൽ",
-        notifBtn: "Notification On",
+        notifBtn: "Notify On",
         testBtn: "Test Alert",
-        ethChartTitle: "എഥീരിയത്തിന്റെ മെയിൻ ചാർട്ട് (ETHUSDT)",
-        rsiChartTitle: "RSI ഇൻഡിക്കേറ്റർ ചാർട്ട്",
-        settingsHeading: "കൺട്രോൾസ്, RSI & പ്രൈസ് റേഞ്ച് അലേർട്ട്",
+        ethChartTitle: "ETHUSDT ചാർട്ട്",
+        rsiChartTitle: "RSI ഇൻഡിക്കേറ്റർ",
+        settingsHeading: "കൺട്രോൾസ് & അലേർട്ട്",
         tfLabel: "ടൈംഫ്രെയിം",
-        rsiLenLabel: "RSI Length (നിലവിൽ 60)",
+        rsiLenLabel: "RSI Length",
         callLvlLabel: "CALL മുകളിൽ",
         putLvlLabel: "PUT താഴെ",
-        rangeMinLabel: "പ്രൈസ് റേഞ്ച് Min ($)",
-        rangeMaxLabel: "പ്രൈസ് റേഞ്ച് Max ($)",
-        rangeModeLabel: "റേഞ്ച് അലേർട്ട് രീതി",
-        rangeInsideOpt: "റേഞ്ചിനുള്ളിൽ എത്തുമ്പോൾ (Min - Max)",
-        rangeOutsideOpt: "റേഞ്ചിന് പുറത്തു പോകുമ്പോൾ (< Min or > Max)",
+        rangeHeading: "പ്രൈസ് റേഞ്ച് അലേർട്ട് ($)",
+        rangeMinLabel: "റേഞ്ച് Min ($)",
+        rangeMaxLabel: "റേഞ്ച് Max ($)",
+        rangeModeLabel: "റേഞ്ച് രീതി",
+        rangeInsideOpt: "റേഞ്ചിനുള്ളിൽ (Min - Max)",
+        rangeOutsideOpt: "റേഞ്ചിന് പുറത്ത് (< Min or > Max)",
         saveRefreshBtn: "Save & Refresh",
         resetBtn: "Reset Defaults",
-        loading: "ലോഡ് ചെയ്യുന്നു...",
-        insufficientData: "Data കുറവാണ്",
+        insufficientData: "N/A",
         neutralText: (r) => `NEUTRAL (${r})`,
         callText: (r, l) => `CALL (${r} > ${l})`,
         putText: (r, l) => `PUT (${r} < ${l})`,
-        sourceOk: (host, tf) => `Binance API: ${host} (${tf})`,
+        sourceOk: (host, tf) => `Binance Feed: ${host} • TF: ${tf}`,
         sourceErr: "Binance API കണക്ട് ചെയ്യാൻ കഴിഞ്ഞില്ല.",
         testAlertMsg: "HONCHO ടെസ്റ്റ് അലേർട്ട്: ബാനർ, ശബ്ദം, നോട്ടിഫിക്കേഷൻ സജ്ജമാണ്!",
         callAlertMsg: (tf, r) => `ETHUSDT (${tf}) RSI ${r} — CALL അലേർട്ട്!`,
         putAlertMsg: (tf, r) => `ETHUSDT (${tf}) RSI ${r} — PUT അലേർട്ട്!`,
-        rangeInsideAlert: (p, min, max) => `ETHUSDT $${p} പ്രൈസ് റേഞ്ചിൽ ($${min} - $${max}) എത്തി!`,
-        rangeOutsideAlert: (p, min, max) => `ETHUSDT $${p} പ്രൈസ് റേഞ്ചിന് ($${min} - $${max}) പുറത്തുപോയി!`,
+        rangeInsideAlert: (p, min, max) => `ETHUSDT $${p} റേഞ്ചിൽ ($${min} - $${max}) എത്തി!`,
+        rangeOutsideAlert: (p, min, max) => `ETHUSDT $${p} റേഞ്ചിന് ($${min} - $${max}) പുറത്തുപോയി!`,
         notifUnsupported: "ഈ ബ്രൗസറിൽ Notification പിന്തുണയില്ല.",
         notifPermMsg: (perm) => "Notification permission: " + perm,
         notifTitle: "HONCHO — ETH അലേർട്ട്"
@@ -349,10 +513,16 @@
       return I18N[getLang()];
     }
 
+    function syncBadges() {
+      const tf = document.getElementById("timeframe").value || "1m";
+      const len = document.getElementById("rsiLength").value || "60";
+      document.getElementById("tfBadge").innerText = tf;
+      document.getElementById("rsiLenBadge").innerText = "LEN " + len;
+    }
+
     function applyLanguageUI() {
       const s = t();
       document.documentElement.lang = s.htmlLang;
-      document.getElementById("appTitle").innerText = s.appTitle;
       document.getElementById("ethPriceLbl").innerText = s.ethPriceLbl;
       document.getElementById("ethRsiLbl").innerText = s.ethRsiLbl;
       document.getElementById("ethSigLbl").innerText = s.ethSigLbl;
@@ -365,6 +535,7 @@
       document.getElementById("rsiLenLabel").innerText = s.rsiLenLabel;
       document.getElementById("callLvlLabel").innerText = s.callLvlLabel;
       document.getElementById("putLvlLabel").innerText = s.putLvlLabel;
+      document.getElementById("rangeHeading").innerText = s.rangeHeading;
       document.getElementById("rangeMinLabel").innerText = s.rangeMinLabel;
       document.getElementById("rangeMaxLabel").innerText = s.rangeMaxLabel;
       document.getElementById("rangeModeLabel").innerText = s.rangeModeLabel;
@@ -379,6 +550,7 @@
         ? s.sourceErr
         : s.sourceOk(activeHost, activeTf);
 
+      syncBadges();
       if (latestCloses.length) {
         drawEthChart(latestCloses);
         drawRsiChart(latestRsis);
@@ -412,6 +584,7 @@
       try {
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(data));
       } catch (e) {}
+      syncBadges();
     }
 
     function loadSettingsFromStorage() {
@@ -426,6 +599,7 @@
           }
         });
       } catch (e) {}
+      syncBadges();
     }
 
     function resetDefaults() {
@@ -591,11 +765,11 @@
     function drawEthChart(closes) {
       const canvas = document.getElementById("ethChartCanvas");
       const { ctx, w, h } = prepCanvas(canvas);
-      const view = closes.slice(-80);
+      const view = closes.slice(-85);
       if (!view.length) return;
 
-      const padL = 10;
-      const padR = 58;
+      const padL = 8;
+      const padR = 60;
       const padT = 14;
       const padB = 18;
       const plotW = w - padL - padR;
@@ -614,31 +788,28 @@
       const toY = (val) => padT + (1 - (val - minV) / (maxV - minV)) * plotH;
       const toX = (idx) => padL + (view.length === 1 ? 0 : (idx / (view.length - 1)) * plotW);
 
-      // Highlight editable price range band if both Min & Max are set
       if (!isNaN(rMin) && !isNaN(rMax) && rMax >= rMin) {
         const yTop = toY(rMax);
         const yBot = toY(rMin);
-        ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
+        ctx.fillStyle = "rgba(59, 130, 246, 0.15)";
         ctx.fillRect(padL, yTop, plotW, Math.max(2, yBot - yTop));
       }
 
-      // Grid & Y labels
-      ctx.strokeStyle = "#1e293b";
-      ctx.fillStyle = "#94a3b8";
+      ctx.strokeStyle = "#162033";
+      ctx.fillStyle = "#8b9bb4";
       ctx.font = "11px system-ui, sans-serif";
-      for (let g = 0; g <= 3; g++) {
-        const ratio = g / 3;
+      for (let g = 0; g <= 4; g++) {
+        const ratio = g / 4;
         const y = padT + ratio * plotH;
         const priceLabel = (maxV - ratio * (maxV - minV)).toFixed(1);
         ctx.beginPath();
         ctx.moveTo(padL, y);
         ctx.lineTo(padL + plotW, y);
         ctx.stroke();
-        ctx.fillText("$" + priceLabel, padL + plotW + 4, y + 4);
+        ctx.fillText("$" + priceLabel, padL + plotW + 5, y + 4);
       }
 
-      // Price Line
-      ctx.strokeStyle = "#38bdf8";
+      ctx.strokeStyle = "#3b82f6";
       ctx.lineWidth = 2.2;
       ctx.beginPath();
       view.forEach((val, idx) => {
@@ -653,11 +824,11 @@
     function drawRsiChart(rsiSeries) {
       const canvas = document.getElementById("rsiChartCanvas");
       const { ctx, w, h } = prepCanvas(canvas);
-      const view = rsiSeries.slice(-80);
+      const view = rsiSeries.slice(-85);
       if (!view.length) return;
 
-      const padL = 10;
-      const padR = 42;
+      const padL = 8;
+      const padR = 44;
       const padT = 12;
       const padB = 14;
       const plotW = w - padL - padR;
@@ -683,14 +854,13 @@
         ctx.restore();
         ctx.fillStyle = color;
         ctx.font = "10px system-ui, sans-serif";
-        ctx.fillText(String(level), padL + plotW + 4, y + 3);
+        ctx.fillText(String(level), padL + plotW + 5, y + 3);
       }
 
       drawLevelLine(callLvl, "#22c55e");
       drawLevelLine(putLvl, "#ef4444");
 
-      // RSI Line
-      ctx.strokeStyle = "#c084fc";
+      ctx.strokeStyle = "#a855f7";
       ctx.lineWidth = 2;
       ctx.beginPath();
       let started = false;
@@ -738,19 +908,18 @@
           const rStr = currentRsi.toFixed(2);
           if (currentRsi > callLvl) {
             sigEl.innerText = s.callText(rStr, callLvl);
-            sigEl.className = "stat-val call";
+            sigEl.className = "metric-val call";
             pushAlert(`ETH_CALL_${tf}`, s.callAlertMsg(tf, rStr));
           } else if (currentRsi < putLvl) {
             sigEl.innerText = s.putText(rStr, putLvl);
-            sigEl.className = "stat-val put";
+            sigEl.className = "metric-val put";
             pushAlert(`ETH_PUT_${tf}`, s.putAlertMsg(tf, rStr));
           } else {
             sigEl.innerText = s.neutralText(rStr);
-            sigEl.className = "stat-val neutral";
+            sigEl.className = "metric-val neutral";
           }
         }
 
-        // Editable Price Range Alert
         const hasMin = !isNaN(rMin);
         const hasMax = !isNaN(rMax);
         const pStr = currentPrice.toFixed(2);
