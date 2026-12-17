@@ -3,35 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HONCHO — ETH RSI & Range Alert</title>
+  <title>HONCHO — ETH Candlestick & RSI (Delta India Style)</title>
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#090d16" />
+  <meta name="theme-color" content="#0b0e14" />
   <style>
     :root {
-      --bg-main: #090d16;
-      --bg-panel: #111827;
-      --bg-card: #161f30;
-      --bg-input: #0b101b;
-      --border: #1f293d;
-      --border-strong: #2d3b55;
-      --text-main: #f1f5f9;
-      --text-muted: #8b9bb4;
-      --accent: #3b82f6;
-      --green: #16a34a;
-      --green-bright: #22c55e;
-      --red: #dc2626;
-      --red-bright: #ef4444;
-      --amber: #eab308;
+      --bg-app: #0b0e14;
+      --bg-surface: #131823;
+      --bg-elevated: #192030;
+      --bg-input: #0d111a;
+      --line-subtle: #1f2738;
+      --line-strong: #2d374d;
+      --text-primary: #f3f6fc;
+      --text-secondary: #8c9bb3;
+      --bull: #16a34a;
+      --bull-bright: #22c55e;
+      --bear: #dc2626;
+      --bear-bright: #ef4444;
+      --brand-blue: #3b82f6;
+      --brand-amber: #f59e0b;
     }
 
     * { box-sizing: border-box; }
 
     body {
       font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg-main);
-      color: var(--text-main);
+      background: var(--bg-app);
+      color: var(--text-primary);
       margin: 0;
-      padding: 0 12px 24px;
+      padding: 0 10px 24px;
     }
 
     /* Top Running Banner (Moves toward Right side) */
@@ -39,12 +39,12 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      background: linear-gradient(90deg, #0f172a, #1e293b, #0f172a);
-      border-bottom: 1px solid var(--border-strong);
+      background: linear-gradient(90deg, #111827, #1e293b, #111827);
+      border-bottom: 1px solid var(--line-strong);
       overflow: hidden;
       white-space: nowrap;
       padding: 7px 0;
-      margin: 0 -12px 10px -12px;
+      margin: 0 -10px 8px -10px;
     }
 
     .top-ticker-track {
@@ -52,7 +52,7 @@
       padding-left: 100%;
       animation: moveRight 14s linear infinite;
       font-weight: 600;
-      font-size: 13px;
+      font-size: 12.5px;
       color: #60a5fa;
       letter-spacing: 0.25px;
     }
@@ -62,13 +62,13 @@
       100% { transform: translateX(100vw); }
     }
 
-    /* Delta-style Top Terminal Header */
-    .delta-topbar {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 10px;
+    /* Delta Exchange India Top Header */
+    .delta-header {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -76,141 +76,128 @@
       gap: 10px;
     }
 
-    .brand-group {
+    .header-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
-    .brand-badge {
-      font-size: 17px;
+    .honcho-mark {
+      background: var(--brand-blue);
+      color: #fff;
       font-weight: 800;
+      font-size: 14px;
+      padding: 4px 9px;
+      border-radius: 5px;
       letter-spacing: 0.6px;
-      color: #ffffff;
-      background: #1d4ed8;
-      padding: 4px 10px;
-      border-radius: 6px;
     }
 
-    .pair-tag {
+    .india-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--brand-amber);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .symbol-pill {
       font-size: 13px;
       font-weight: 700;
-      color: #e2e8f0;
+      color: var(--text-primary);
       background: var(--bg-input);
-      border: 1px solid var(--border-strong);
-      padding: 5px 10px;
-      border-radius: 6px;
+      border: 1px solid var(--line-strong);
+      padding: 4px 9px;
+      border-radius: 5px;
     }
 
-    .ticker-metrics {
+    .stats-row {
       display: flex;
       align-items: center;
       gap: 14px;
       flex-wrap: wrap;
     }
 
-    .metric-box {
+    .stat-item {
       display: flex;
       flex-direction: column;
     }
 
-    .metric-lbl {
+    .stat-label {
       font-size: 10px;
+      color: var(--text-secondary);
       text-transform: uppercase;
-      color: var(--text-muted);
       letter-spacing: 0.4px;
     }
 
-    .metric-val {
-      font-size: 15px;
+    .stat-value {
+      font-size: 14px;
       font-weight: 700;
     }
 
-    .top-actions {
+    .header-actions {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
     }
 
-    /* Main Delta Terminal Workspace Grid */
-    .workspace-grid {
+    /* Main Workspace Layout */
+    .terminal-layout {
       display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 10px;
+      grid-template-columns: 1fr 325px;
+      gap: 8px;
       align-items: start;
     }
 
-    @media (max-width: 920px) {
-      .workspace-grid {
+    @media (max-width: 940px) {
+      .terminal-layout {
         grid-template-columns: 1fr;
       }
     }
 
-    .panel {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
+    .charts-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .panel-title {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: var(--text-muted);
-      margin: 0 0 8px;
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
     }
 
     canvas {
       width: 100%;
-      height: 250px;
+      height: 270px;
       display: block;
       background: var(--bg-input);
-      border-radius: 8px;
-      border: 1px solid var(--border);
+      border-radius: 6px;
+      border: 1px solid var(--line-subtle);
     }
 
     .rsi-canvas {
       height: 155px;
     }
 
-    .control-group {
-      margin-bottom: 10px;
-    }
-
-    label {
-      display: block;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-
-    input, select, button {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 7px;
-      border: 1px solid var(--border-strong);
-      font-size: 13px;
-      font-weight: 500;
-    }
-
-    input, select {
-      background: var(--bg-input);
-      color: var(--text-main);
-    }
-
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--accent);
+    .field-block {
+      margin-bottom: 9px;
     }
 
     .two-col {
@@ -219,63 +206,88 @@
       gap: 8px;
     }
 
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--line-strong);
+      font-size: 13px;
+    }
+
+    input, select {
+      background: var(--bg-input);
+      color: var(--text-primary);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--brand-blue);
+    }
+
     button {
-      background: var(--accent);
+      background: var(--brand-blue);
       color: #fff;
       font-weight: 700;
       cursor: pointer;
       border: none;
-      margin-top: 8px;
-      transition: background 0.15s ease;
+      margin-top: 6px;
     }
 
     button:hover { background: #2563eb; }
 
-    .btn-sm {
+    .btn-mini {
       width: auto;
       margin: 0;
-      padding: 6px 10px;
+      padding: 5px 9px;
       font-size: 11px;
-      border-radius: 6px;
-      background: #1e293b;
-      border: 1px solid var(--border-strong);
-      color: #e2e8f0;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
     }
 
-    .btn-sm:hover { background: #273549; }
+    .btn-mini:hover { background: #242e44; }
 
-    .btn-purple {
+    .btn-test {
       background: #4f46e5;
       border-color: #6366f1;
       color: #fff;
     }
 
-    .btn-purple:hover { background: #4338ca; }
+    .btn-test:hover { background: #4338ca; }
 
-    .btn-secondary {
-      background: #1e293b;
-      border: 1px solid var(--border-strong);
-      color: #cbd5e1;
+    .btn-reset {
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-strong);
+      color: var(--text-secondary);
     }
 
-    .btn-secondary:hover { background: #283548; }
+    .btn-reset:hover { background: #242e44; color: var(--text-primary); }
 
-    .lang-select {
+    .lang-mini {
       width: auto;
       margin: 0;
-      padding: 5px 8px;
+      padding: 4px 8px;
       font-size: 11px;
-      border-radius: 6px;
     }
 
-    .call { color: var(--green-bright); font-weight: 700; }
-    .put { color: var(--red-bright); font-weight: 700; }
-    .neutral { color: var(--amber); font-weight: 700; }
+    .call { color: var(--bull-bright); font-weight: 700; }
+    .put { color: var(--bear-bright); font-weight: 700; }
+    .neutral { color: var(--brand-amber); font-weight: 700; }
 
-    .status-note {
+    .meta-note {
       font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 8px;
+      color: var(--text-secondary);
+      margin-top: 6px;
     }
   </style>
 </head>
@@ -284,67 +296,73 @@
   <!-- Top Running Banner (Moves toward Right side) -->
   <div class="top-ticker-wrap" id="topBanner">
     <div class="top-ticker-track" id="topBannerText">
-      HONCHO TERMINAL LIVE — ETHUSDT CHART, RSI (60) & PRICE RANGE ALERTS READY
+      HONCHO • DELTA INDIA STYLE — SEPARATE ETH CANDLESTICK CHART, RSI & RANGE ALERTS ACTIVE
     </div>
   </div>
 
-  <!-- Delta-Style Top Header Bar -->
-  <div class="delta-topbar">
-    <div class="brand-group">
-      <span class="brand-badge">HONCHO</span>
-      <span class="pair-tag">ETHUSDT • PERP/SPOT</span>
-      <div class="ticker-metrics">
-        <div class="metric-box">
-          <span class="metric-lbl" id="ethPriceLbl">Last Price</span>
-          <span class="metric-val" id="ethPrice">Loading...</span>
+  <!-- Delta Exchange India Style Top Bar -->
+  <div class="delta-header">
+    <div class="header-left">
+      <span class="honcho-mark">HONCHO</span>
+      <span class="india-tag">DELTA INDIA</span>
+      <span class="symbol-pill">ETHUSDT</span>
+      <div class="stats-row">
+        <div class="stat-item">
+          <span class="stat-label" id="priceLbl">ETH Price</span>
+          <span class="stat-value" id="ethPrice">Loading...</span>
         </div>
-        <div class="metric-box">
-          <span class="metric-lbl" id="ethRsiLbl">RSI</span>
-          <span class="metric-val" id="ethRsi">-</span>
+        <div class="stat-item">
+          <span class="stat-label" id="rsiLbl">RSI</span>
+          <span class="stat-value" id="ethRsi">-</span>
         </div>
-        <div class="metric-box">
-          <span class="metric-lbl" id="ethSigLbl">Signal</span>
-          <span class="metric-val neutral" id="ethSignal">-</span>
+        <div class="stat-item">
+          <span class="stat-label" id="sigLbl">Signal</span>
+          <span class="stat-value neutral" id="ethSignal">-</span>
         </div>
       </div>
     </div>
 
-    <div class="top-actions">
-      <button class="btn-sm" id="notifBtn" onclick="requestNotifPermission()">Notify On</button>
-      <button class="btn-sm btn-purple" id="testBtn" onclick="testAllAlerts()">Test Alert</button>
-      <select id="appLang" class="lang-select" onchange="onLanguageChange()">
+    <div class="header-actions">
+      <button class="btn-mini" id="notifBtn" onclick="requestNotifPermission()">Notify On</button>
+      <button class="btn-mini btn-test" id="testBtn" onclick="testAllAlerts()">Test Alert</button>
+      <select id="appLang" class="lang-mini" onchange="onLanguageChange()">
         <option value="en" selected>EN</option>
         <option value="ml">ML</option>
       </select>
     </div>
   </div>
 
-  <!-- Main Workspace: Left Charts + Right Controls -->
-  <div class="workspace-grid">
-    <!-- Left Side: Single ETH Main Chart + RSI Indicator Chart -->
-    <div class="panel">
-      <div class="panel-title">
-        <span id="ethChartTitle">ETHUSDT Chart</span>
-        <span id="tfBadge" style="color:#60a5fa;">1m</span>
+  <!-- Main Workspace -->
+  <div class="terminal-layout">
+    <!-- Left Column: Separate ETH Candlestick Card + Separate RSI Card -->
+    <div class="charts-stack">
+      <!-- Separate ETH Candlestick Chart -->
+      <div class="card">
+        <div class="card-header">
+          <span id="candleChartTitle">ETHUSDT Candlestick Chart</span>
+          <span id="tfBadge" style="color:#60a5fa;">1m</span>
+        </div>
+        <canvas id="candleCanvas"></canvas>
+        <div class="meta-note" id="sourceStatus">Data Source: Binance Public API</div>
       </div>
-      <canvas id="ethChartCanvas"></canvas>
 
-      <div class="panel-title" style="margin-top: 12px;">
-        <span id="rsiChartTitle">RSI Indicator</span>
-        <span id="rsiLenBadge" style="color:#c084fc;">LEN 60</span>
+      <!-- Separate RSI Indicator Chart -->
+      <div class="card">
+        <div class="card-header">
+          <span id="rsiChartTitle">Separate RSI Indicator</span>
+          <span id="rsiBadge" style="color:#c084fc;">LEN 60</span>
+        </div>
+        <canvas id="rsiCanvas" class="rsi-canvas"></canvas>
       </div>
-      <canvas id="rsiChartCanvas" class="rsi-canvas"></canvas>
-
-      <div class="status-note" id="sourceStatus">Data Source: Binance Public API</div>
     </div>
 
-    <!-- Right Side: Editable RSI & Price Range Alert Panel -->
-    <div class="panel">
-      <div class="panel-title">
-        <span id="settingsHeading">Order / Alert Controls</span>
+    <!-- Right Column: Controls, RSI & Editable Price Range Alert -->
+    <div class="card">
+      <div class="card-header">
+        <span id="controlsHeading">Alert & Chart Controls</span>
       </div>
 
-      <div class="two-col control-group">
+      <div class="two-col field-block">
         <div>
           <label id="tfLabel">Timeframe</label>
           <select id="timeframe" onchange="saveAndRefresh()">
@@ -363,7 +381,7 @@
         </div>
       </div>
 
-      <div class="two-col control-group">
+      <div class="two-col field-block">
         <div>
           <label id="callLvlLabel">CALL Above</label>
           <input type="number" id="callLevel" value="55" step="0.5" onchange="saveAndRefresh()" />
@@ -374,596 +392,14 @@
         </div>
       </div>
 
-      <div class="panel-title" style="margin-top: 12px;">
-        <span id="rangeHeading">Price Range Alert ($)</span>
+      <div class="card-header" style="margin-top: 12px;">
+        <span id="rangeHeading">Editable Price Range Alert ($)</span>
       </div>
 
-      <div class="two-col control-group">
+      <div class="two-col field-block">
         <div>
           <label id="rangeMinLabel">Range Min ($)</label>
           <input type="number" id="rangeMin" placeholder="3100" step="any" onchange="saveAndRefresh()" />
         </div>
         <div>
-          <label id="rangeMaxLabel">Range Max ($)</label>
-          <input type="number" id="rangeMax" placeholder="3600" step="any" onchange="saveAndRefresh()" />
-        </div>
-      </div>
-
-      <div class="control-group">
-        <label id="rangeModeLabel">Range Trigger</label>
-        <select id="rangeMode" onchange="saveAndRefresh()">
-          <option value="inside" selected>Inside Range (Min - Max)</option>
-          <option value="outside">Outside Range (&lt; Min or &gt; Max)</option>
-        </select>
-      </div>
-
-      <button id="saveRefreshBtn" onclick="saveAndRefresh()">Save & Refresh</button>
-      <button class="btn-secondary" id="resetBtn" onclick="resetDefaults()">Reset Defaults</button>
-    </div>
-  </div>
-
-  <script>
-    const SETTINGS_KEY = "honcho_delta_eth_rsi_range_v1";
-    const LANG_KEY = "honcho_delta_eth_rsi_lang_v1";
-    const lastTriggered = {};
-    let activeHost = "https://api.binance.com";
-    let activeTf = "1m";
-    let hasFetchError = false;
-    let latestCloses = [];
-    let latestRsis = [];
-
-    const BINANCE_HOSTS = [
-      "https://api.binance.com",
-      "https://data-api.binance.vision"
-    ];
-
-    const I18N = {
-      en: {
-        htmlLang: "en",
-        ethPriceLbl: "Last Price",
-        ethRsiLbl: "RSI",
-        ethSigLbl: "Signal",
-        notifBtn: "Notify On",
-        testBtn: "Test Alert",
-        ethChartTitle: "ETHUSDT Chart",
-        rsiChartTitle: "RSI Indicator",
-        settingsHeading: "Order / Alert Controls",
-        tfLabel: "Timeframe",
-        rsiLenLabel: "RSI Length",
-        callLvlLabel: "CALL Above",
-        putLvlLabel: "PUT Below",
-        rangeHeading: "Price Range Alert ($)",
-        rangeMinLabel: "Range Min ($)",
-        rangeMaxLabel: "Range Max ($)",
-        rangeModeLabel: "Range Trigger",
-        rangeInsideOpt: "Inside Range (Min - Max)",
-        rangeOutsideOpt: "Outside Range (< Min or > Max)",
-        saveRefreshBtn: "Save & Refresh",
-        resetBtn: "Reset Defaults",
-        insufficientData: "N/A",
-        neutralText: (r) => `NEUTRAL (${r})`,
-        callText: (r, l) => `CALL (${r} > ${l})`,
-        putText: (r, l) => `PUT (${r} < ${l})`,
-        sourceOk: (host, tf) => `Binance Feed: ${host} • TF: ${tf}`,
-        sourceErr: "Binance API connection failed.",
-        testAlertMsg: "HONCHO Test Alert: Banner, sound & notification active!",
-        callAlertMsg: (tf, r) => `ETHUSDT (${tf}) RSI ${r} — CALL Alert!`,
-        putAlertMsg: (tf, r) => `ETHUSDT (${tf}) RSI ${r} — PUT Alert!`,
-        rangeInsideAlert: (p, min, max) => `ETHUSDT $${p} entered Range ($${min} - $${max})!`,
-        rangeOutsideAlert: (p, min, max) => `ETHUSDT $${p} exited Range ($${min} - $${max})!`,
-        notifUnsupported: "Notifications are not supported in this browser.",
-        notifPermMsg: (perm) => "Notification permission: " + perm,
-        notifTitle: "HONCHO — ETH Alert"
-      },
-      ml: {
-        htmlLang: "ml",
-        ethPriceLbl: "ഇപ്പോഴത്തെ വില",
-        ethRsiLbl: "RSI",
-        ethSigLbl: "സിഗ്നൽ",
-        notifBtn: "Notify On",
-        testBtn: "Test Alert",
-        ethChartTitle: "ETHUSDT ചാർട്ട്",
-        rsiChartTitle: "RSI ഇൻഡിക്കേറ്റർ",
-        settingsHeading: "കൺട്രോൾസ് & അലേർട്ട്",
-        tfLabel: "ടൈംഫ്രെയിം",
-        rsiLenLabel: "RSI Length",
-        callLvlLabel: "CALL മുകളിൽ",
-        putLvlLabel: "PUT താഴെ",
-        rangeHeading: "പ്രൈസ് റേഞ്ച് അലേർട്ട് ($)",
-        rangeMinLabel: "റേഞ്ച് Min ($)",
-        rangeMaxLabel: "റേഞ്ച് Max ($)",
-        rangeModeLabel: "റേഞ്ച് രീതി",
-        rangeInsideOpt: "റേഞ്ചിനുള്ളിൽ (Min - Max)",
-        rangeOutsideOpt: "റേഞ്ചിന് പുറത്ത് (< Min or > Max)",
-        saveRefreshBtn: "Save & Refresh",
-        resetBtn: "Reset Defaults",
-        insufficientData: "N/A",
-        neutralText: (r) => `NEUTRAL (${r})`,
-        callText: (r, l) => `CALL (${r} > ${l})`,
-        putText: (r, l) => `PUT (${r} < ${l})`,
-        sourceOk: (host, tf) => `Binance Feed: ${host} • TF: ${tf}`,
-        sourceErr: "Binance API കണക്ട് ചെയ്യാൻ കഴിഞ്ഞില്ല.",
-        testAlertMsg: "HONCHO ടെസ്റ്റ് അലേർട്ട്: ബാനർ, ശബ്ദം, നോട്ടിഫിക്കേഷൻ സജ്ജമാണ്!",
-        callAlertMsg: (tf, r) => `ETHUSDT (${tf}) RSI ${r} — CALL അലേർട്ട്!`,
-        putAlertMsg: (tf, r) => `ETHUSDT (${tf}) RSI ${r} — PUT അലേർട്ട്!`,
-        rangeInsideAlert: (p, min, max) => `ETHUSDT $${p} റേഞ്ചിൽ ($${min} - $${max}) എത്തി!`,
-        rangeOutsideAlert: (p, min, max) => `ETHUSDT $${p} റേഞ്ചിന് ($${min} - $${max}) പുറത്തുപോയി!`,
-        notifUnsupported: "ഈ ബ്രൗസറിൽ Notification പിന്തുണയില്ല.",
-        notifPermMsg: (perm) => "Notification permission: " + perm,
-        notifTitle: "HONCHO — ETH അലേർട്ട്"
-      }
-    };
-
-    const SETTING_IDS = [
-      "timeframe",
-      "rsiLength",
-      "callLevel",
-      "putLevel",
-      "rangeMin",
-      "rangeMax",
-      "rangeMode"
-    ];
-
-    function getLang() {
-      const el = document.getElementById("appLang");
-      return el && I18N[el.value] ? el.value : "en";
-    }
-
-    function t() {
-      return I18N[getLang()];
-    }
-
-    function syncBadges() {
-      const tf = document.getElementById("timeframe").value || "1m";
-      const len = document.getElementById("rsiLength").value || "60";
-      document.getElementById("tfBadge").innerText = tf;
-      document.getElementById("rsiLenBadge").innerText = "LEN " + len;
-    }
-
-    function applyLanguageUI() {
-      const s = t();
-      document.documentElement.lang = s.htmlLang;
-      document.getElementById("ethPriceLbl").innerText = s.ethPriceLbl;
-      document.getElementById("ethRsiLbl").innerText = s.ethRsiLbl;
-      document.getElementById("ethSigLbl").innerText = s.ethSigLbl;
-      document.getElementById("notifBtn").innerText = s.notifBtn;
-      document.getElementById("testBtn").innerText = s.testBtn;
-      document.getElementById("ethChartTitle").innerText = s.ethChartTitle;
-      document.getElementById("rsiChartTitle").innerText = s.rsiChartTitle;
-      document.getElementById("settingsHeading").innerText = s.settingsHeading;
-      document.getElementById("tfLabel").innerText = s.tfLabel;
-      document.getElementById("rsiLenLabel").innerText = s.rsiLenLabel;
-      document.getElementById("callLvlLabel").innerText = s.callLvlLabel;
-      document.getElementById("putLvlLabel").innerText = s.putLvlLabel;
-      document.getElementById("rangeHeading").innerText = s.rangeHeading;
-      document.getElementById("rangeMinLabel").innerText = s.rangeMinLabel;
-      document.getElementById("rangeMaxLabel").innerText = s.rangeMaxLabel;
-      document.getElementById("rangeModeLabel").innerText = s.rangeModeLabel;
-
-      const modeSel = document.getElementById("rangeMode");
-      modeSel.options[0].text = s.rangeInsideOpt;
-      modeSel.options[1].text = s.rangeOutsideOpt;
-
-      document.getElementById("saveRefreshBtn").innerText = s.saveRefreshBtn;
-      document.getElementById("resetBtn").innerText = s.resetBtn;
-      document.getElementById("sourceStatus").innerText = hasFetchError
-        ? s.sourceErr
-        : s.sourceOk(activeHost, activeTf);
-
-      syncBadges();
-      if (latestCloses.length) {
-        drawEthChart(latestCloses);
-        drawRsiChart(latestRsis);
-      }
-    }
-
-    function loadLanguageFromStorage() {
-      try {
-        const saved = localStorage.getItem(LANG_KEY);
-        if (saved && I18N[saved]) {
-          document.getElementById("appLang").value = saved;
-        }
-      } catch (e) {}
-      applyLanguageUI();
-    }
-
-    function onLanguageChange() {
-      try {
-        localStorage.setItem(LANG_KEY, getLang());
-      } catch (e) {}
-      applyLanguageUI();
-      saveAndRefresh();
-    }
-
-    function saveSettingsToStorage() {
-      const data = {};
-      SETTING_IDS.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) data[id] = el.value;
-      });
-      try {
-        localStorage.setItem(SETTINGS_KEY, JSON.stringify(data));
-      } catch (e) {}
-      syncBadges();
-    }
-
-    function loadSettingsFromStorage() {
-      try {
-        const raw = localStorage.getItem(SETTINGS_KEY);
-        if (!raw) return;
-        const data = JSON.parse(raw);
-        SETTING_IDS.forEach(id => {
-          const el = document.getElementById(id);
-          if (el && data[id] !== undefined && data[id] !== null) {
-            el.value = data[id];
-          }
-        });
-      } catch (e) {}
-      syncBadges();
-    }
-
-    function resetDefaults() {
-      try {
-        localStorage.removeItem(SETTINGS_KEY);
-      } catch (e) {}
-      document.getElementById("timeframe").value = "1m";
-      document.getElementById("rsiLength").value = "60";
-      document.getElementById("callLevel").value = "55";
-      document.getElementById("putLevel").value = "46";
-      document.getElementById("rangeMin").value = "";
-      document.getElementById("rangeMax").value = "";
-      document.getElementById("rangeMode").value = "inside";
-      saveAndRefresh();
-    }
-
-    function requestNotifPermission() {
-      if (!("Notification" in window)) {
-        alert(t().notifUnsupported);
-        return;
-      }
-      Notification.requestPermission().then(perm => {
-        alert(t().notifPermMsg(perm));
-      });
-    }
-
-    function playAlertSound() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        const notes = [880, 1174.66, 880];
-        notes.forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.value = freq;
-          gain.gain.value = 0.15;
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          const start = ctx.currentTime + idx * 0.14;
-          osc.start(start);
-          osc.stop(start + 0.12);
-        });
-      } catch (e) {}
-    }
-
-    function updateTopBanner(msg) {
-      const track = document.getElementById("topBannerText");
-      track.innerText = "🚨 " + msg + "   •   " + msg + "   •   ";
-      track.style.animation = "none";
-      void track.offsetWidth;
-      track.style.animation = "moveRight 12s linear infinite";
-    }
-
-    function pushAlert(key, msg, bypassCooldown = false) {
-      const now = Date.now();
-      if (!bypassCooldown && lastTriggered[key] && now - lastTriggered[key] < 60000) {
-        return;
-      }
-      lastTriggered[key] = now;
-
-      updateTopBanner(msg);
-      playAlertSound();
-
-      if ("Notification" in window && Notification.permission === "granted") {
-        try {
-          new Notification(t().notifTitle, { body: msg });
-        } catch (e) {}
-      }
-    }
-
-    function testAllAlerts() {
-      pushAlert("TEST", t().testAlertMsg, true);
-    }
-
-    function groupKlines(klines, groupSize) {
-      const grouped = [];
-      for (let i = 0; i + groupSize <= klines.length; i += groupSize) {
-        const chunk = klines.slice(i, i + groupSize);
-        grouped.push(parseFloat(chunk[chunk.length - 1][4]));
-      }
-      return grouped;
-    }
-
-    async function fetchEthCloses(tf, neededCandles) {
-      let apiInterval = tf;
-      let groupSize = 1;
-      if (tf === "10m") {
-        apiInterval = "5m";
-        groupSize = 2;
-      } else if (tf === "20m") {
-        apiInterval = "5m";
-        groupSize = 4;
-      }
-
-      const limit = Math.min(1000, Math.max(250, neededCandles * groupSize + 20));
-      let lastErr = null;
-
-      for (const host of BINANCE_HOSTS) {
-        try {
-          const url = `${host}/api/v3/klines?symbol=ETHUSDT&interval=${apiInterval}&limit=${limit}`;
-          const res = await fetch(url);
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const data = await res.json();
-          if (!Array.isArray(data) || data.length === 0) throw new Error("Empty data");
-
-          activeHost = host;
-          activeTf = tf;
-          hasFetchError = false;
-          document.getElementById("sourceStatus").innerText = t().sourceOk(host, tf);
-
-          return groupSize > 1 ? groupKlines(data, groupSize) : data.map(k => parseFloat(k[4]));
-        } catch (err) {
-          lastErr = err;
-        }
-      }
-      throw lastErr || new Error("Binance fetch failed");
-    }
-
-    function calculateRsiSeries(closes, length) {
-      const series = new Array(closes.length).fill(null);
-      if (closes.length <= length) return series;
-
-      let gains = 0;
-      let losses = 0;
-      for (let i = 1; i <= length; i++) {
-        const diff = closes[i] - closes[i - 1];
-        if (diff >= 0) gains += diff;
-        else losses += Math.abs(diff);
-      }
-
-      let avgGain = gains / length;
-      let avgLoss = losses / length;
-      series[length] = avgLoss === 0 ? 100 : 100 - (100 / (1 + avgGain / avgLoss));
-
-      for (let i = length + 1; i < closes.length; i++) {
-        const diff = closes[i] - closes[i - 1];
-        const gain = diff > 0 ? diff : 0;
-        const loss = diff < 0 ? Math.abs(diff) : 0;
-        avgGain = (avgGain * (length - 1) + gain) / length;
-        avgLoss = (avgLoss * (length - 1) + loss) / length;
-        series[i] = avgLoss === 0 ? 100 : 100 - (100 / (1 + avgGain / avgLoss));
-      }
-
-      return series;
-    }
-
-    function prepCanvas(canvas) {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      const w = Math.max(280, Math.floor(rect.width || 320));
-      const h = Math.max(120, Math.floor(rect.height || 180));
-      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
-      }
-      const ctx = canvas.getContext("2d");
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      return { ctx, w, h };
-    }
-
-    function drawEthChart(closes) {
-      const canvas = document.getElementById("ethChartCanvas");
-      const { ctx, w, h } = prepCanvas(canvas);
-      const view = closes.slice(-85);
-      if (!view.length) return;
-
-      const padL = 8;
-      const padR = 60;
-      const padT = 14;
-      const padB = 18;
-      const plotW = w - padL - padR;
-      const plotH = h - padT - padB;
-
-      let minV = Math.min(...view);
-      let maxV = Math.max(...view);
-
-      const rMin = parseFloat(document.getElementById("rangeMin").value);
-      const rMax = parseFloat(document.getElementById("rangeMax").value);
-      if (!isNaN(rMin)) minV = Math.min(minV, rMin);
-      if (!isNaN(rMax)) maxV = Math.max(maxV, rMax);
-
-      if (maxV === minV) maxV = minV + 1;
-
-      const toY = (val) => padT + (1 - (val - minV) / (maxV - minV)) * plotH;
-      const toX = (idx) => padL + (view.length === 1 ? 0 : (idx / (view.length - 1)) * plotW);
-
-      if (!isNaN(rMin) && !isNaN(rMax) && rMax >= rMin) {
-        const yTop = toY(rMax);
-        const yBot = toY(rMin);
-        ctx.fillStyle = "rgba(59, 130, 246, 0.15)";
-        ctx.fillRect(padL, yTop, plotW, Math.max(2, yBot - yTop));
-      }
-
-      ctx.strokeStyle = "#162033";
-      ctx.fillStyle = "#8b9bb4";
-      ctx.font = "11px system-ui, sans-serif";
-      for (let g = 0; g <= 4; g++) {
-        const ratio = g / 4;
-        const y = padT + ratio * plotH;
-        const priceLabel = (maxV - ratio * (maxV - minV)).toFixed(1);
-        ctx.beginPath();
-        ctx.moveTo(padL, y);
-        ctx.lineTo(padL + plotW, y);
-        ctx.stroke();
-        ctx.fillText("$" + priceLabel, padL + plotW + 5, y + 4);
-      }
-
-      ctx.strokeStyle = "#3b82f6";
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      view.forEach((val, idx) => {
-        const x = toX(idx);
-        const y = toY(val);
-        if (idx === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-    }
-
-    function drawRsiChart(rsiSeries) {
-      const canvas = document.getElementById("rsiChartCanvas");
-      const { ctx, w, h } = prepCanvas(canvas);
-      const view = rsiSeries.slice(-85);
-      if (!view.length) return;
-
-      const padL = 8;
-      const padR = 44;
-      const padT = 12;
-      const padB = 14;
-      const plotW = w - padL - padR;
-      const plotH = h - padT - padB;
-
-      const callLvl = parseFloat(document.getElementById("callLevel").value || "55");
-      const putLvl = parseFloat(document.getElementById("putLevel").value || "46");
-
-      const toY = (val) => padT + (1 - Math.max(0, Math.min(100, val)) / 100) * plotH;
-      const toX = (idx) => padL + (view.length === 1 ? 0 : (idx / (view.length - 1)) * plotW);
-
-      function drawLevelLine(level, color) {
-        if (isNaN(level)) return;
-        const y = toY(level);
-        ctx.save();
-        ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(padL, y);
-        ctx.lineTo(padL + plotW, y);
-        ctx.stroke();
-        ctx.restore();
-        ctx.fillStyle = color;
-        ctx.font = "10px system-ui, sans-serif";
-        ctx.fillText(String(level), padL + plotW + 5, y + 3);
-      }
-
-      drawLevelLine(callLvl, "#22c55e");
-      drawLevelLine(putLvl, "#ef4444");
-
-      ctx.strokeStyle = "#a855f7";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      let started = false;
-      view.forEach((val, idx) => {
-        if (val === null || val === undefined || isNaN(val)) return;
-        const x = toX(idx);
-        const y = toY(val);
-        if (!started) {
-          ctx.moveTo(x, y);
-          started = true;
-        } else {
-          ctx.lineTo(x, y);
-        }
-      });
-      ctx.stroke();
-    }
-
-    async function saveAndRefresh() {
-      saveSettingsToStorage();
-      const s = t();
-      const tf = document.getElementById("timeframe").value;
-      const length = parseInt(document.getElementById("rsiLength").value || "60", 10);
-      const callLvl = parseFloat(document.getElementById("callLevel").value || "55");
-      const putLvl = parseFloat(document.getElementById("putLevel").value || "46");
-      const rMin = parseFloat(document.getElementById("rangeMin").value);
-      const rMax = parseFloat(document.getElementById("rangeMax").value);
-      const rMode = document.getElementById("rangeMode").value;
-
-      try {
-        const closes = await fetchEthCloses(tf, length + 90);
-        const rsiSeries = calculateRsiSeries(closes, length);
-        const currentPrice = closes[closes.length - 1];
-        const currentRsi = rsiSeries[rsiSeries.length - 1];
-
-        latestCloses = closes;
-        latestRsis = rsiSeries;
-
-        document.getElementById("ethPrice").innerText = `$${currentPrice.toFixed(2)}`;
-        document.getElementById("ethRsi").innerText = currentRsi !== null && !isNaN(currentRsi)
-          ? currentRsi.toFixed(2)
-          : s.insufficientData;
-
-        const sigEl = document.getElementById("ethSignal");
-        if (currentRsi !== null && !isNaN(currentRsi)) {
-          const rStr = currentRsi.toFixed(2);
-          if (currentRsi > callLvl) {
-            sigEl.innerText = s.callText(rStr, callLvl);
-            sigEl.className = "metric-val call";
-            pushAlert(`ETH_CALL_${tf}`, s.callAlertMsg(tf, rStr));
-          } else if (currentRsi < putLvl) {
-            sigEl.innerText = s.putText(rStr, putLvl);
-            sigEl.className = "metric-val put";
-            pushAlert(`ETH_PUT_${tf}`, s.putAlertMsg(tf, rStr));
-          } else {
-            sigEl.innerText = s.neutralText(rStr);
-            sigEl.className = "metric-val neutral";
-          }
-        }
-
-        const hasMin = !isNaN(rMin);
-        const hasMax = !isNaN(rMax);
-        const pStr = currentPrice.toFixed(2);
-
-        if (rMode === "inside" && hasMin && hasMax) {
-          const low = Math.min(rMin, rMax);
-          const high = Math.max(rMin, rMax);
-          if (currentPrice >= low && currentPrice <= high) {
-            pushAlert("ETH_RANGE_IN", s.rangeInsideAlert(pStr, low, high));
-          }
-        } else if (rMode === "outside") {
-          if (hasMin && hasMax) {
-            const low = Math.min(rMin, rMax);
-            const high = Math.max(rMin, rMax);
-            if (currentPrice < low || currentPrice > high) {
-              pushAlert("ETH_RANGE_OUT", s.rangeOutsideAlert(pStr, low, high));
-            }
-          } else if (hasMin && currentPrice <= rMin) {
-            pushAlert("ETH_RANGE_MIN", s.rangeOutsideAlert(pStr, rMin, rMin));
-          } else if (hasMax && currentPrice >= rMax) {
-            pushAlert("ETH_RANGE_MAX", s.rangeOutsideAlert(pStr, rMax, rMax));
-          }
-        }
-
-        drawEthChart(closes);
-        drawRsiChart(rsiSeries);
-      } catch (err) {
-        console.error(err);
-        hasFetchError = true;
-        document.getElementById("sourceStatus").innerText = s.sourceErr;
-      }
-    }
-
-    window.addEventListener("resize", () => {
-      if (latestCloses.length) {
-        drawEthChart(latestCloses);
-        drawRsiChart(latestRsis);
-      }
-    });
-
-    loadSettingsFromStorage();
-    loadLanguageFromStorage();
-    saveAndRefresh();
-    setInterval(saveAndRefresh, 10000);
-  </script>
-</body>
-</html>
+          <label id="rangeMaxLabel">Range Max
