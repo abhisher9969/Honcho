@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HONCHO — Binance Live ETH Chart & RSI</title>
+  <title>HONCHO — TradingView ETH Chart & RSI</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0b0e14" />
   <style>
@@ -32,7 +32,6 @@
       padding: 0 10px 24px;
     }
 
-    /* Top Running Banner (Moves toward Right side) */
     .top-ticker-wrap {
       position: sticky;
       top: 0;
@@ -60,7 +59,6 @@
       100% { transform: translateX(100vw); }
     }
 
-    /* Delta Exchange India Style Top Header */
     .delta-header {
       background: var(--bg-surface);
       border: 1px solid var(--line-subtle);
@@ -165,11 +163,12 @@
       letter-spacing: 0.4px;
     }
 
-    .binance-frame {
+    #tv_chart_container {
       width: 100%;
-      height: 360px;
+      height: 450px;
       border: 1px solid var(--line-subtle);
       border-radius: 6px;
+      overflow: hidden;
       background: var(--bg-input);
     }
 
@@ -243,14 +242,12 @@
 </head>
 <body>
 
-  <!-- Top Running Banner (Moves toward Right side) -->
   <div class="top-ticker-wrap" id="topBanner">
     <div class="top-ticker-track" id="topBannerText">
-      HONCHO • BINANCE LIVE ETHUSDT CHART, RSI & PRICE RANGE ALERTS ACTIVE
+      HONCHO • TRADINGVIEW ETHUSDT CHART, RSI & PRICE RANGE ALERTS ACTIVE
     </div>
   </div>
 
-  <!-- Delta Exchange India Style Top Bar -->
   <div class="delta-header">
     <div class="header-left">
       <span class="honcho-mark">HONCHO</span>
@@ -262,7 +259,7 @@
           <span class="stat-value" id="ethPrice">Loading...</span>
         </div>
         <div class="stat-item">
-          <span class="stat-label" id="rsiLbl">Binance RSI</span>
+          <span class="stat-label" id="rsiLbl">RSI</span>
           <span class="stat-value" id="ethRsi">-</span>
         </div>
         <div class="stat-item">
@@ -282,29 +279,20 @@
     </div>
   </div>
 
-  <!-- Main Workspace -->
   <div class="terminal-layout">
-    <!-- Left Column: Binance Live ETH Chart + Copied/Synced Binance RSI Readout -->
     <div class="charts-stack">
       <div class="card">
         <div class="card-header">
-          <span id="candleChartTitle">Binance Live ETHUSDT Chart</span>
-          <a class="ext-link" id="binanceOpenLink" href="https://www.binance.com/en/trade/ETH_USDT?type=spot" target="_blank" rel="noopener">Open Binance ↗</a>
+          <span id="candleChartTitle">TradingView Live ETHUSDT Chart</span>
+          <a class="ext-link" id="tvOpenLink" href="https://www.tradingview.com/chart/?symbol=BINANCE%3AETHUSDT" target="_blank" rel="noopener">Open TradingView ↗</a>
         </div>
-        <iframe
-          id="binanceChartFrame"
-          class="binance-frame"
-          src="https://www.binance.com/en/trade/ETH_USDT?type=spot"
-          loading="lazy"
-          referrerpolicy="no-referrer"
-        ></iframe>
-        <div class="meta-note" id="sourceStatus">Data Source: Binance Public API + Binance ETHUSDT</div>
+        <div id="tv_chart_container"></div>
+        <div class="meta-note" id="sourceStatus">Chart: TradingView Widget • Alerts: Binance Public API</div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <span id="rsiChartTitle">Binance RSI (Synced from Binance Klines)</span>
-          <span id="rsiBadge" style="color:#c084fc;">LEN 60</span>
+          <span id="rsiChartTitle">RSI Alert Readout (Binance Klines)</span>
         </div>
         <div class="rsi-live-box">
           <div>
@@ -323,29 +311,22 @@
       </div>
     </div>
 
-    <!-- Right Column: Controls, RSI & Editable Price Range Alert -->
     <div class="card">
       <div class="card-header">
         <span id="controlsHeading">Alert & RSI Controls</span>
       </div>
 
-      <div class="two-col field-block">
-        <div>
-          <label id="tfLabel">Timeframe</label>
-          <select id="timeframe" onchange="saveAndRefresh()">
-            <option value="1m" selected>1m</option>
-            <option value="3m">3m</option>
-            <option value="5m">5m</option>
-            <option value="10m">10m</option>
-            <option value="15m">15m</option>
-            <option value="20m">20m</option>
-            <option value="4h">4h</option>
-          </select>
-        </div>
-        <div>
-          <label id="rsiLenLabel">RSI Length</label>
-          <input type="number" id="rsiLength" value="60" min="2" max="400" onchange="saveAndRefresh()" />
-        </div>
+      <div class="field-block">
+        <label id="tfLabel">Timeframe</label>
+        <select id="timeframe" onchange="onControlChange()">
+          <option value="1m" selected>1m</option>
+          <option value="3m">3m</option>
+          <option value="5m">5m</option>
+          <option value="10m">10m</option>
+          <option value="15m">15m</option>
+          <option value="20m">20m</option>
+          <option value="4h">4h</option>
+        </select>
       </div>
 
       <div class="two-col field-block">
@@ -387,36 +368,48 @@
     </div>
   </div>
 
+  <script src="https://s3.tradingview.com/tv.js"></script>
   <script>
-    const SETTINGS_KEY = "honcho_binance_live_eth_rsi_v1";
-    const LANG_KEY = "honcho_binance_live_lang_v1";
+    const FIXED_RSI_LENGTH = 60;
+    const SETTINGS_KEY = "honcho_tv_eth_rsi_v2";
+    const LANG_KEY = "honcho_tv_lang_v1";
     const lastTriggered = {};
     let activeHost = "https://api.binance.com";
     let activeTf = "1m";
     let hasFetchError = false;
+    let lastChartSignature = "";
 
     const BINANCE_HOSTS = [
       "https://api.binance.com",
       "https://data-api.binance.vision"
     ];
 
+    const TV_INTERVAL_MAP = {
+      "1m": "1",
+      "3m": "3",
+      "5m": "5",
+      "10m": "5",
+      "15m": "15",
+      "20m": "15",
+      "4h": "240"
+    };
+
     const I18N = {
       en: {
         htmlLang: "en",
         priceLbl: "ETH Price",
-        rsiLbl: "Binance RSI",
+        rsiLbl: "RSI",
         sigLbl: "Signal",
         notifBtn: "Notify On",
         testBtn: "Test Alert",
-        candleChartTitle: "Binance Live ETHUSDT Chart",
-        openBinance: "Open Binance ↗",
-        rsiChartTitle: "Binance RSI (Synced from Binance Klines)",
+        candleChartTitle: "TradingView Live ETHUSDT Chart",
+        openTv: "Open TradingView ↗",
+        rsiChartTitle: "RSI Alert Readout (Binance Klines)",
         rsiDetailLbl: "Live RSI Value",
         tfDetailLbl: "Timeframe",
         sigDetailLbl: "Current Signal",
         controlsHeading: "Alert & RSI Controls",
         tfLabel: "Timeframe",
-        rsiLenLabel: "RSI Length",
         callLvlLabel: "CALL Above",
         putLvlLabel: "PUT Below",
         rangeHeading: "Editable Price Range Alert ($)",
@@ -431,8 +424,8 @@
         neutralText: (r) => `NEUTRAL (${r})`,
         callText: (r, l) => `CALL (${r} > ${l})`,
         putText: (r, l) => `PUT (${r} < ${l})`,
-        sourceOk: (host, tf) => `Binance Live Feed: ${host} • TF: ${tf}`,
-        sourceErr: "Binance API connection failed.",
+        sourceOk: (host, tf) => `TradingView Chart • Alerts: ${host} (${tf})`,
+        sourceErr: "TradingView Chart • Binance API connection failed.",
         testAlertMsg: "HONCHO Test Alert: Banner, sound & notification active!",
         callAlertMsg: (tf, r) => `ETHUSDT (${tf}) RSI ${r} — CALL Alert!`,
         putAlertMsg: (tf, r) => `ETHUSDT (${tf}) RSI ${r} — PUT Alert!`,
@@ -445,19 +438,18 @@
       ml: {
         htmlLang: "ml",
         priceLbl: "ETH വില",
-        rsiLbl: "Binance RSI",
+        rsiLbl: "RSI",
         sigLbl: "സിഗ്നൽ",
         notifBtn: "Notify On",
         testBtn: "Test Alert",
-        candleChartTitle: "Binance ലൈവ് ETHUSDT ചാർട്ട്",
-        openBinance: "Binance തുറക്കുക ↗",
-        rsiChartTitle: "Binance RSI (Binance ഡാറ്റയിൽ നിന്ന്)",
+        candleChartTitle: "TradingView ലൈവ് ETHUSDT ചാർട്ട്",
+        openTv: "TradingView തുറക്കുക ↗",
+        rsiChartTitle: "RSI അലേർട്ട് റീഡൗട്ട് (Binance ഡാറ്റ)",
         rsiDetailLbl: "ലൈവ് RSI",
         tfDetailLbl: "ടൈംഫ്രെയിം",
         sigDetailLbl: "നിലവിലെ സിഗ്നൽ",
         controlsHeading: "കൺട്രോൾസ് & RSI അലേർട്ട്",
         tfLabel: "ടൈംഫ്രെയിം",
-        rsiLenLabel: "RSI Length",
         callLvlLabel: "CALL മുകളിൽ",
         putLvlLabel: "PUT താഴെ",
         rangeHeading: "പ്രൈസ് റേഞ്ച് അലേർട്ട് ($)",
@@ -472,8 +464,8 @@
         neutralText: (r) => `NEUTRAL (${r})`,
         callText: (r, l) => `CALL (${r} > ${l})`,
         putText: (r, l) => `PUT (${r} < ${l})`,
-        sourceOk: (host, tf) => `Binance ലൈവ് ഫീഡ്: ${host} • TF: ${tf}`,
-        sourceErr: "Binance API കണക്ട് ചെയ്യാൻ കഴിഞ്ഞില്ല.",
+        sourceOk: (host, tf) => `TradingView ചാർട്ട് • അലേർട്ട്: ${host} (${tf})`,
+        sourceErr: "TradingView ചാർട്ട് • Binance API കണക്ട് ചെയ്യാൻ കഴിഞ്ഞില്ല.",
         testAlertMsg: "HONCHO ടെസ്റ്റ് അലേർട്ട്: ബാനർ, ശബ്ദം, നോട്ടിഫിക്കേഷൻ സജ്ജമാണ്!",
         callAlertMsg: (tf, r) => `ETHUSDT (${tf}) RSI ${r} — CALL അലേർട്ട്!`,
         putAlertMsg: (tf, r) => `ETHUSDT (${tf}) RSI ${r} — PUT അലേർട്ട്!`,
@@ -487,7 +479,6 @@
 
     const SETTING_IDS = [
       "timeframe",
-      "rsiLength",
       "callLevel",
       "putLevel",
       "rangeMin",
@@ -506,9 +497,45 @@
 
     function syncBadges() {
       const tf = document.getElementById("timeframe").value || "1m";
-      const len = document.getElementById("rsiLength").value || "60";
-      document.getElementById("rsiBadge").innerText = "LEN " + len;
       document.getElementById("tfCardVal").innerText = tf;
+    }
+
+    function mountTradingViewChart(force = false) {
+      const tf = document.getElementById("timeframe").value || "1m";
+      const lang = getLang();
+      const sig = `${tf}|${FIXED_RSI_LENGTH}|${lang}`;
+      if (!force && sig === lastChartSignature) return;
+      lastChartSignature = sig;
+
+      const container = document.getElementById("tv_chart_container");
+      if (!container) return;
+
+      if (typeof TradingView === "undefined" || !TradingView.widget) {
+        container.innerHTML = `<div style="padding:16px;color:#8c9bb3;font-size:12px;">TradingView script failed to load. Check network or use Open TradingView ↗ above.</div>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      new TradingView.widget({
+        container_id: "tv_chart_container",
+        autosize: true,
+        symbol: "BINANCE:ETHUSDT",
+        interval: TV_INTERVAL_MAP[tf] || "1",
+        timezone: "Asia/Kolkata",
+        theme: "dark",
+        style: "1",
+        locale: lang,
+        toolbar_bg: "#131823",
+        enable_publishing: false,
+        allow_symbol_change: false,
+        hide_side_toolbar: false,
+        studies: [
+          {
+            id: "RSI@tv-basicstudies",
+            inputs: { length: FIXED_RSI_LENGTH }
+          }
+        ]
+      });
     }
 
     function applyLanguageUI() {
@@ -520,14 +547,13 @@
       document.getElementById("notifBtn").innerText = s.notifBtn;
       document.getElementById("testBtn").innerText = s.testBtn;
       document.getElementById("candleChartTitle").innerText = s.candleChartTitle;
-      document.getElementById("binanceOpenLink").innerText = s.openBinance;
+      document.getElementById("tvOpenLink").innerText = s.openTv;
       document.getElementById("rsiChartTitle").innerText = s.rsiChartTitle;
       document.getElementById("rsiDetailLbl").innerText = s.rsiDetailLbl;
       document.getElementById("tfDetailLbl").innerText = s.tfDetailLbl;
       document.getElementById("sigDetailLbl").innerText = s.sigDetailLbl;
       document.getElementById("controlsHeading").innerText = s.controlsHeading;
       document.getElementById("tfLabel").innerText = s.tfLabel;
-      document.getElementById("rsiLenLabel").innerText = s.rsiLenLabel;
       document.getElementById("callLvlLabel").innerText = s.callLvlLabel;
       document.getElementById("putLvlLabel").innerText = s.putLvlLabel;
       document.getElementById("rangeHeading").innerText = s.rangeHeading;
@@ -563,6 +589,7 @@
         localStorage.setItem(LANG_KEY, getLang());
       } catch (e) {}
       applyLanguageUI();
+      mountTradingViewChart(true);
       saveAndRefresh();
     }
 
@@ -593,17 +620,23 @@
       syncBadges();
     }
 
+    function onControlChange() {
+      saveSettingsToStorage();
+      mountTradingViewChart(false);
+      saveAndRefresh();
+    }
+
     function resetDefaults() {
       try {
         localStorage.removeItem(SETTINGS_KEY);
       } catch (e) {}
       document.getElementById("timeframe").value = "1m";
-      document.getElementById("rsiLength").value = "60";
       document.getElementById("callLevel").value = "55";
       document.getElementById("putLevel").value = "46";
       document.getElementById("rangeMin").value = "";
       document.getElementById("rangeMax").value = "";
       document.getElementById("rangeMode").value = "inside";
+      mountTradingViewChart(true);
       saveAndRefresh();
     }
 
@@ -738,7 +771,7 @@
       saveSettingsToStorage();
       const s = t();
       const tf = document.getElementById("timeframe").value;
-      const length = parseInt(document.getElementById("rsiLength").value || "60", 10);
+      const length = FIXED_RSI_LENGTH;
       const callLvl = parseFloat(document.getElementById("callLevel").value || "55");
       const putLvl = parseFloat(document.getElementById("putLevel").value || "46");
       const rMin = parseFloat(document.getElementById("rangeMin").value);
@@ -818,6 +851,7 @@
 
     loadSettingsFromStorage();
     loadLanguageFromStorage();
+    mountTradingViewChart(true);
     saveAndRefresh();
     setInterval(saveAndRefresh, 10000);
   </script>
