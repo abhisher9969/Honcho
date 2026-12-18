@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HONCHO — Ethereum Price Alert</title>
+  <title>HONCHO — ETH, BTC & Gold Alerts</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./105486.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./105486.png" />
@@ -32,7 +32,35 @@
       background: var(--bg-app);
       color: var(--text-primary);
       margin: 0;
-      padding: 10px;
+      padding: 0 10px 18px;
+    }
+
+    /* Top Running Banner with Current Values */
+    .top-ticker-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(90deg, #0f172a, #1d4ed8, #0f172a);
+      border-bottom: 1px solid var(--line-strong);
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 8px 0;
+      margin: 0 -10px 10px -10px;
+    }
+
+    .top-ticker-track {
+      display: inline-block;
+      padding-left: 100%;
+      animation: tickerMove 18s linear infinite;
+      font-weight: 700;
+      font-size: 13px;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+    }
+
+    @keyframes tickerMove {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-200%); }
     }
 
     .top-header {
@@ -70,7 +98,7 @@
       font-size: 14px;
       padding: 4px 9px;
       border-radius: 5px;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
     }
 
     .pill {
@@ -104,7 +132,7 @@
 
     .layout {
       display: grid;
-      grid-template-columns: 1fr 330px;
+      grid-template-columns: 1fr 345px;
       gap: 8px;
       align-items: start;
     }
@@ -134,36 +162,36 @@
 
     #tv_chart_container {
       width: 100%;
-      height: 540px;
+      height: 550px;
       border-radius: 6px;
       overflow: hidden;
       border: 1px solid var(--line-subtle);
       background: var(--bg-input);
     }
 
-    .metric-grid {
+    .price-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
       margin-bottom: 10px;
     }
 
-    .metric-box {
+    .price-box {
       background: var(--bg-input);
       border: 1px solid var(--line-subtle);
       border-radius: 6px;
-      padding: 8px 10px;
+      padding: 8px;
     }
 
-    .metric-lbl {
+    .price-lbl {
       font-size: 10px;
       color: var(--text-secondary);
       text-transform: uppercase;
       display: block;
     }
 
-    .metric-val {
-      font-size: 14px;
+    .price-val {
+      font-size: 13px;
       font-weight: 700;
       margin-top: 2px;
     }
@@ -230,21 +258,29 @@
 </head>
 <body>
 
-  <!-- Top Header: HONCHO + ETHUSDT + Daily Alert Summary -->
+  <!-- Top Running Banner -->
+  <div class="top-ticker-wrap">
+    <div class="top-ticker-track" id="topTickerText">
+      HONCHO LIVE • ETH: Loading... • BTC: Loading... • GOLD: Loading...
+    </div>
+  </div>
+
+  <!-- Top Header -->
   <div class="top-header">
     <div class="brand-left">
       <img src="./105486.png" alt="HONCHO Icon" class="brand-icon" />
       <span class="honcho-mark">HONCHO</span>
-      <span class="pill">BINANCE:ETHUSDT • 5M</span>
+      <span class="pill" id="ethHeaderPill">ETH • 5M</span>
       <select id="appLang" class="btn-sm" onchange="onLanguageChange()">
         <option value="en" selected>EN</option>
         <option value="ml">ML</option>
       </select>
       <button class="btn-sm" id="notifBtn" onclick="requestNotifPermission()">Notify On</button>
-      <button class="btn-sm" id="muteBtn" onclick="toggleMute()">Sound On</button>
+      <button class="btn-sm" id="muteBtn" onclick="toggleMute()">Bell On</button>
+      <button class="btn-sm" id="bellTestBtn" onclick="playCallingBell()">Bell Test</button>
     </div>
 
-    <div class="daily-summary" id="dailySummary">
+    <div class="daily-summary">
       <span class="count-chip call" id="cntCall">CALL: 0</span>
       <span class="count-chip put" id="cntPut">PUT: 0</span>
       <span class="count-chip price" id="cntPrice">PRICE: 0</span>
@@ -253,73 +289,86 @@
   </div>
 
   <div class="layout">
-    <!-- Live TradingView ETH 5m Chart -->
+    <!-- Main Screen: TradingView ETH Chart Only -->
     <div class="card">
       <div class="card-title">
-        <span id="chartTitle">TradingView Live Chart • BINANCE:ETHUSDT (5m)</span>
+        <span id="chartTitle">TradingView ETH Chart</span>
+        <span id="ethLivePrice" class="amber-txt">Loading...</span>
       </div>
       <div id="tv_chart_container"></div>
     </div>
 
-    <!-- Right Panel: Side Metrics, Price Alert & Daily Counts -->
+    <!-- Side Panel: Prices, Symbol Change, Daily CALL/PUT & Price Alert -->
     <div class="card">
       <div class="card-title">
-        <span id="priceAlertTitle">Ethereum Price Alert</span>
-        <span id="livePriceBadge" class="amber-txt">Loading...</span>
+        <span id="panelTitle">Prices & Alert Controls</span>
       </div>
 
-      <div class="metric-grid">
-        <div class="metric-box">
-          <span class="metric-lbl" id="w1MetricLbl">1W Index</span>
-          <div class="metric-val" id="w1Val">-</div>
+      <div class="price-grid">
+        <div class="price-box">
+          <span class="price-lbl">ETH</span>
+          <div class="price-val amber-txt" id="ethBoxVal">-</div>
         </div>
-        <div class="metric-box">
-          <span class="metric-lbl" id="m5MetricLbl">5M Index</span>
-          <div class="metric-val" id="m5Val">-</div>
+        <div class="price-box">
+          <span class="price-lbl">BTC</span>
+          <div class="price-val call-txt" id="btcBoxVal">-</div>
         </div>
-        <div class="metric-box">
-          <span class="metric-lbl" id="dayHighLbl">Day High</span>
-          <div class="metric-val call-txt" id="dayHighVal">-</div>
-        </div>
-        <div class="metric-box">
-          <span class="metric-lbl" id="dayLowLbl">Day Low</span>
-          <div class="metric-val put-txt" id="dayLowVal">-</div>
-        </div>
-        <div class="metric-box">
-          <span class="metric-lbl" id="callCountLbl">Daily CALLs</span>
-          <div class="metric-val call-txt" id="panelCallCount">0</div>
-        </div>
-        <div class="metric-box">
-          <span class="metric-lbl" id="putCountLbl">Daily PUTs</span>
-          <div class="metric-val put-txt" id="panelPutCount">0</div>
+        <div class="price-box">
+          <span class="price-lbl">GOLD</span>
+          <div class="price-val" style="color:#facc15;" id="goldBoxVal">-</div>
         </div>
       </div>
 
+      <!-- Change BTC & Gold Symbols -->
       <div class="two-col">
         <div>
-          <label id="callLbl">CALL Above</label>
+          <label id="btcSymLbl">BTC Symbol (TV)</label>
+          <input type="text" id="btcSymbol" value="BINANCE:BTCUSDT" onchange="saveSettings(); syncPrices();" />
+        </div>
+        <div>
+          <label id="goldSymLbl">Gold Symbol (TV)</label>
+          <input type="text" id="goldSymbol" value="TVC:GOLD" onchange="saveSettings(); syncPrices();" />
+        </div>
+      </div>
+
+      <!-- Daily CALL / PUT Breakdown -->
+      <div class="two-col">
+        <div class="price-box">
+          <span class="price-lbl" id="dailyCallLbl">Daily CALL</span>
+          <div class="price-val call-txt" id="sideCallCount">0</div>
+        </div>
+        <div class="price-box">
+          <span class="price-lbl" id="dailyPutLbl">Daily PUT</span>
+          <div class="price-val put-txt" id="sidePutCount">0</div>
+        </div>
+      </div>
+
+      <!-- Thresholds & Editable Price Range Alert -->
+      <div class="two-col">
+        <div>
+          <label id="callThrLbl">CALL Above</label>
           <input type="number" id="callLevel" value="55" step="0.5" onchange="saveSettings()" />
         </div>
         <div>
-          <label id="putLbl">PUT Below</label>
+          <label id="putThrLbl">PUT Below</label>
           <input type="number" id="putLevel" value="46" step="0.5" onchange="saveSettings()" />
         </div>
       </div>
 
       <div class="two-col">
         <div>
-          <label id="aboveLbl">Price Above ($)</label>
-          <input type="number" id="priceAbove" placeholder="e.g. 3500" step="any" onchange="saveSettings()" />
+          <label id="aboveLbl">ETH Price Above ($)</label>
+          <input type="number" id="priceAbove" placeholder="e.g. 3600" step="any" onchange="saveSettings()" />
         </div>
         <div>
-          <label id="belowLbl">Price Below ($)</label>
-          <input type="number" id="priceBelow" placeholder="e.g. 3200" step="any" onchange="saveSettings()" />
+          <label id="belowLbl">ETH Price Below ($)</label>
+          <input type="number" id="priceBelow" placeholder="e.g. 3100" step="any" onchange="saveSettings()" />
         </div>
       </div>
 
-      <button id="saveBtn" onclick="saveSettings(); syncLiveFeed();">Save & Sync</button>
+      <button id="saveBtn" onclick="saveSettings(); syncPrices();">Save & Sync</button>
       <button class="btn-sm" style="width:100%;margin-top:6px;" id="resetDailyBtn" onclick="resetDailyCounts()">Reset Daily Count</button>
-      <div class="note" id="syncStatus">Side feed: live ETH price & Day High/Low</div>
+      <div class="note" id="syncStatus">Syncing live prices...</div>
     </div>
   </div>
 
@@ -327,27 +376,24 @@
   <script>
     const FIXED_WINDOW = 60;
     const FIXED_INTERVAL = "5";
-    const SETTINGS_KEY = "honcho_eth_price_alert_v4";
-    const LANG_KEY = "honcho_eth_alert_lang_v1";
-    const MUTE_KEY = "honcho_eth_alert_muted_v1";
+    const SETTINGS_KEY = "honcho_v5_settings";
+    const LANG_KEY = "honcho_v5_lang";
+    const MUTE_KEY = "honcho_v5_muted";
     const FEED_HOSTS = ["https://data-api.binance.vision", "https://api.binance.com"];
     const lastAlertAt = {};
     let isMuted = false;
+    let latestValues = { eth: null, btc: null, gold: null };
 
     function todayKey() {
       const d = new Date();
-      return `honcho_daily_alerts_${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+      return `honcho_v5_daily_${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
     }
 
     function getDailyCounts() {
       try {
         const raw = localStorage.getItem(todayKey());
-        const parsed = raw ? JSON.parse(raw) : {};
-        return {
-          call: Number(parsed.call || 0),
-          put: Number(parsed.put || 0),
-          price: Number(parsed.price || 0)
-        };
+        const p = raw ? JSON.parse(raw) : {};
+        return { call: Number(p.call || 0), put: Number(p.put || 0), price: Number(p.price || 0) };
       } catch (e) {
         return { call: 0, put: 0, price: 0 };
       }
@@ -355,18 +401,18 @@
 
     function saveDailyCounts(counts) {
       try { localStorage.setItem(todayKey(), JSON.stringify(counts)); } catch (e) {}
-      renderDailySummary(counts);
+      renderCounts(counts);
     }
 
-    function renderDailySummary(counts = getDailyCounts()) {
+    function renderCounts(c = getDailyCounts()) {
       const isMl = document.getElementById("appLang").value === "ml";
-      const total = counts.call + counts.put + counts.price;
-      document.getElementById("cntCall").innerText = `CALL: ${counts.call}`;
-      document.getElementById("cntPut").innerText = `PUT: ${counts.put}`;
-      document.getElementById("cntPrice").innerText = `${isMl ? "വില" : "PRICE"}: ${counts.price}`;
+      const total = c.call + c.put + c.price;
+      document.getElementById("cntCall").innerText = `CALL: ${c.call}`;
+      document.getElementById("cntPut").innerText = `PUT: ${c.put}`;
+      document.getElementById("cntPrice").innerText = `${isMl ? "വില" : "PRICE"}: ${c.price}`;
       document.getElementById("cntTotal").innerText = `${isMl ? "ഇന്ന് ആകെ" : "DAILY TOTAL"}: ${total}`;
-      document.getElementById("panelCallCount").innerText = String(counts.call);
-      document.getElementById("panelPutCount").innerText = String(counts.put);
+      document.getElementById("sideCallCount").innerText = String(c.call);
+      document.getElementById("sidePutCount").innerText = String(c.put);
     }
 
     function resetDailyCounts() {
@@ -375,10 +421,9 @@
 
     function renderMuteButton() {
       const isMl = document.getElementById("appLang").value === "ml";
-      const btn = document.getElementById("muteBtn");
-      btn.innerText = isMuted
-        ? (isMl ? "Muted" : "Muted")
-        : (isMl ? "Sound On" : "Sound On");
+      document.getElementById("muteBtn").innerText = isMuted
+        ? (isMl ? "Bell Muted" : "Bell Muted")
+        : (isMl ? "Bell On" : "Bell On");
     }
 
     function toggleMute() {
@@ -387,20 +432,32 @@
       renderMuteButton();
     }
 
-    function playBeep() {
+    /* Calling Bell Ringtone */
+    function playCallingBell() {
       if (isMuted) return;
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.value = 880;
-        gain.gain.value = 0.14;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        setTimeout(() => osc.stop(), 200);
+        const rings = [0, 0.26, 0.52];
+        rings.forEach(offset => {
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc1.type = "sine";
+          osc2.type = "triangle";
+          osc1.frequency.setValueAtTime(1046.5, ctx.currentTime + offset);
+          osc2.frequency.setValueAtTime(1567.98, ctx.currentTime + offset);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + offset);
+          gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + offset + 0.22);
+          osc1.connect(gain);
+          osc2.connect(gain);
+          gain.connect(ctx.destination);
+          osc1.start(ctx.currentTime + offset);
+          osc2.start(ctx.currentTime + offset);
+          osc1.stop(ctx.currentTime + offset + 0.23);
+          osc2.stop(ctx.currentTime + offset + 0.23);
+        });
       } catch (e) {}
     }
 
@@ -411,26 +468,26 @@
       return true;
     }
 
-    function recordAlert(type, message) {
-      const counts = getDailyCounts();
-      if (type === "call") counts.call += 1;
-      else if (type === "put") counts.put += 1;
-      else counts.price += 1;
-      saveDailyCounts(counts);
-      playBeep();
-
+    function recordAlert(type, msg) {
+      const c = getDailyCounts();
+      if (type === "call") c.call += 1;
+      else if (type === "put") c.put += 1;
+      else c.price += 1;
+      saveDailyCounts(c);
+      playCallingBell();
       if ("Notification" in window && Notification.permission === "granted") {
-        try { new Notification("HONCHO — ETH Alert", { body: message }); } catch (e) {}
+        try { new Notification("HONCHO Alert", { body: msg }); } catch (e) {}
       }
     }
 
     function requestNotifPermission() {
-      if (!("Notification" in window)) return;
-      Notification.requestPermission();
+      if ("Notification" in window) Notification.requestPermission();
     }
 
     function saveSettings() {
       const data = {
+        btcSymbol: document.getElementById("btcSymbol").value.trim() || "BINANCE:BTCUSDT",
+        goldSymbol: document.getElementById("goldSymbol").value.trim() || "TVC:GOLD",
         callLevel: document.getElementById("callLevel").value,
         putLevel: document.getElementById("putLevel").value,
         priceAbove: document.getElementById("priceAbove").value,
@@ -444,6 +501,8 @@
         const raw = localStorage.getItem(SETTINGS_KEY);
         if (!raw) return;
         const d = JSON.parse(raw);
+        if (d.btcSymbol) document.getElementById("btcSymbol").value = d.btcSymbol;
+        if (d.goldSymbol) document.getElementById("goldSymbol").value = d.goldSymbol;
         if (d.callLevel !== undefined) document.getElementById("callLevel").value = d.callLevel;
         if (d.putLevel !== undefined) document.getElementById("putLevel").value = d.putLevel;
         if (d.priceAbove !== undefined) document.getElementById("priceAbove").value = d.priceAbove;
@@ -455,15 +514,14 @@
       const lang = document.getElementById("appLang").value;
       try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
       const isMl = lang === "ml";
-      document.getElementById("chartTitle").innerText = isMl ? "TradingView ലൈവ് ചാർട്ട് • BINANCE:ETHUSDT (5m)" : "TradingView Live Chart • BINANCE:ETHUSDT (5m)";
-      document.getElementById("priceAlertTitle").innerText = isMl ? "Ethereum പ്രൈസ് അലേർട്ട്" : "Ethereum Price Alert";
-      document.getElementById("dayHighLbl").innerText = isMl ? "ഡേ ഹൈ" : "Day High";
-      document.getElementById("dayLowLbl").innerText = isMl ? "ഡേ ലോ" : "Day Low";
-      document.getElementById("callCountLbl").innerText = isMl ? "ഇന്നത്തെ CALL" : "Daily CALLs";
-      document.getElementById("putCountLbl").innerText = isMl ? "ഇന്നത്തെ PUT" : "Daily PUTs";
+      document.getElementById("chartTitle").innerText = isMl ? "ഇത്തീറിയം ചാർട്ട് (TradingView • 5m)" : "Ethereum Chart (TradingView • 5m)";
+      document.getElementById("panelTitle").innerText = isMl ? "പ്രൈസുകളും അലേർട്ട് കൺട്രോളുകളും" : "Prices & Alert Controls";
+      document.getElementById("dailyCallLbl").innerText = isMl ? "ഡെയിലി CALL" : "Daily CALL";
+      document.getElementById("dailyPutLbl").innerText = isMl ? "ഡെയിലി PUT" : "Daily PUT";
       document.getElementById("saveBtn").innerText = isMl ? "സേവ് & സിങ്ക്" : "Save & Sync";
-      renderDailySummary();
+      renderCounts();
       renderMuteButton();
+      updateBanner();
       mountTradingView();
     }
 
@@ -487,8 +545,40 @@
       });
     }
 
-    function computeMomentumIndex(closes, length) {
-      if (closes.length <= length) return null;
+    function updateBanner() {
+      const eth = latestValues.eth ? `$${latestValues.eth.toFixed(2)}` : "Loading...";
+      const btc = latestValues.btc ? `$${latestValues.btc.toFixed(2)}` : "Loading...";
+      const gold = latestValues.gold ? `$${latestValues.gold.toFixed(2)}` : "Loading...";
+      const line = `HONCHO • ETH: ${eth} • BTC: ${btc} • GOLD: ${gold}`;
+      document.getElementById("topTickerText").innerText = `${line}   |   ${line}   |   ${line}`;
+    }
+
+    async function fetchTicker(symbol) {
+      for (const host of FEED_HOSTS) {
+        try {
+          const res = await fetch(`${host}/api/v3/ticker/price?symbol=${symbol}`);
+          if (!res.ok) continue;
+          const d = await res.json();
+          if (d && d.price) return parseFloat(d.price);
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    async function fetchCloses(symbol, interval, limit) {
+      for (const host of FEED_HOSTS) {
+        try {
+          const res = await fetch(`${host}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=${limit}`);
+          if (!res.ok) continue;
+          const arr = await res.json();
+          if (Array.isArray(arr) && arr.length) return arr.map(k => parseFloat(k[4]));
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    function computeInternalBand(closes, length) {
+      if (!closes || closes.length <= length) return null;
       let gains = 0, losses = 0;
       for (let i = 1; i <= length; i++) {
         const diff = closes[i] - closes[i - 1];
@@ -499,88 +589,65 @@
       let avgLoss = losses / length;
       for (let i = length + 1; i < closes.length; i++) {
         const diff = closes[i] - closes[i - 1];
-        const gain = diff > 0 ? diff : 0;
-        const loss = diff < 0 ? Math.abs(diff) : 0;
-        avgGain = (avgGain * (length - 1) + gain) / length;
-        avgLoss = (avgLoss * (length - 1) + loss) / length;
+        avgGain = (avgGain * (length - 1) + (diff > 0 ? diff : 0)) / length;
+        avgLoss = (avgLoss * (length - 1) + (diff < 0 ? Math.abs(diff) : 0)) / length;
       }
-      if (avgLoss === 0) return 100;
-      return 100 - (100 / (1 + avgGain / avgLoss));
+      return avgLoss === 0 ? 100 : 100 - (100 / (1 + avgGain / avgLoss));
     }
 
-    async function fetchKlines(interval, limit) {
-      for (const host of FEED_HOSTS) {
-        try {
-          const res = await fetch(`${host}/api/v3/klines?symbol=ETHUSDT&interval=${interval}&limit=${limit}`);
-          if (!res.ok) continue;
-          const data = await res.json();
-          if (Array.isArray(data) && data.length) return data;
-        } catch (e) {}
+    async function fetchGoldReference() {
+      try {
+        const res = await fetch("https://api.frankfurter.app/latest?from=XAU&to=USD");
+        if (!res.ok) return null;
+        const d = await res.json();
+        return d && d.rates && d.rates.USD ? Number(d.rates.USD) : null;
+      } catch (e) {
+        return null;
       }
-      return null;
     }
 
-    async function fetch24hTicker() {
-      for (const host of FEED_HOSTS) {
-        try {
-          const res = await fetch(`${host}/api/v3/ticker/24hr?symbol=ETHUSDT`);
-          if (!res.ok) continue;
-          const data = await res.json();
-          if (data && data.lastPrice) return data;
-        } catch (e) {}
-      }
-      return null;
-    }
-
-    async function syncLiveFeed() {
-      const [ticker, klines5m, klines1w] = await Promise.all([
-        fetch24hTicker(),
-        fetchKlines("5m", 220),
-        fetchKlines("1w", 120)
+    async function syncPrices() {
+      const [eth, btc, gold, closes5m] = await Promise.all([
+        fetchTicker("ETHUSDT"),
+        fetchTicker("BTCUSDT"),
+        fetchGoldReference(),
+        fetchCloses("ETHUSDT", "5m", 220)
       ]);
 
-      if (ticker) {
-        const price = parseFloat(ticker.lastPrice);
-        const high = parseFloat(ticker.highPrice);
-        const low = parseFloat(ticker.lowPrice);
-
-        document.getElementById("livePriceBadge").innerText = `$${price.toFixed(2)}`;
-        document.getElementById("dayHighVal").innerText = `$${high.toFixed(2)}`;
-        document.getElementById("dayLowVal").innerText = `$${low.toFixed(2)}`;
+      if (eth !== null) {
+        latestValues.eth = eth;
+        document.getElementById("ethLivePrice").innerText = `$${eth.toFixed(2)}`;
+        document.getElementById("ethBoxVal").innerText = `$${eth.toFixed(2)}`;
 
         const above = parseFloat(document.getElementById("priceAbove").value);
         const below = parseFloat(document.getElementById("priceBelow").value);
-        if (!isNaN(above) && price >= above && canFire("eth_above")) {
-          recordAlert("price", `ETH $${price.toFixed(2)} >= $${above}`);
+        if (!isNaN(above) && eth >= above && canFire("eth_above")) {
+          recordAlert("price", `ETH $${eth.toFixed(2)} >= $${above}`);
         }
-        if (!isNaN(below) && price <= below && canFire("eth_below")) {
-          recordAlert("price", `ETH $${price.toFixed(2)} <= $${below}`);
+        if (!isNaN(below) && eth <= below && canFire("eth_below")) {
+          recordAlert("price", `ETH $${eth.toFixed(2)} <= $${below}`);
         }
+      }
+
+      if (btc !== null) {
+        latestValues.btc = btc;
+        document.getElementById("btcBoxVal").innerText = `$${btc.toFixed(2)}`;
+      }
+
+      if (gold !== null) {
+        latestValues.gold = gold;
+        document.getElementById("goldBoxVal").innerText = `$${gold.toFixed(2)}`;
       }
 
       const callLvl = parseFloat(document.getElementById("callLevel").value || "55");
       const putLvl = parseFloat(document.getElementById("putLevel").value || "46");
-
-      if (klines5m) {
-        const closes5m = klines5m.map(k => parseFloat(k[4]));
-        const idx5m = computeMomentumIndex(closes5m, FIXED_WINDOW);
-        if (idx5m !== null) {
-          document.getElementById("m5Val").innerText = idx5m.toFixed(2);
-          if (idx5m > callLvl && canFire("idx_5m_call")) {
-            recordAlert("call", `ETH 5M CALL (${idx5m.toFixed(2)})`);
-          } else if (idx5m < putLvl && canFire("idx_5m_put")) {
-            recordAlert("put", `ETH 5M PUT (${idx5m.toFixed(2)})`);
-          }
-        }
+      const score = computeInternalBand(closes5m, FIXED_WINDOW);
+      if (score !== null) {
+        if (score > callLvl && canFire("band_call")) recordAlert("call", `HONCHO CALL (${score.toFixed(1)})`);
+        else if (score < putLvl && canFire("band_put")) recordAlert("put", `HONCHO PUT (${score.toFixed(1)})`);
       }
 
-      if (klines1w) {
-        const closes1w = klines1w.map(k => parseFloat(k[4]));
-        const len1w = Math.min(14, Math.max(2, closes1w.length - 2));
-        const idx1w = computeMomentumIndex(closes1w, len1w);
-        document.getElementById("w1Val").innerText = idx1w !== null ? idx1w.toFixed(2) : "-";
-      }
-
+      updateBanner();
       document.getElementById("syncStatus").innerText = `Synced: ${new Date().toLocaleTimeString()}`;
     }
 
@@ -592,10 +659,11 @@
 
     loadSettings();
     renderMuteButton();
-    renderDailySummary();
+    renderCounts();
     mountTradingView();
-    syncLiveFeed();
-    setInterval(syncLiveFeed, 15000);
+    updateBanner();
+    syncPrices();
+    setInterval(syncPrices, 15000);
   </script>
 </body>
 </html>
