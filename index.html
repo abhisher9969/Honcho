@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HONCHO — TradingView ETH Chart & RSI</title>
+  <title>HONCHO — ETH TradingView & Option Chain</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0b0e14" />
   <style>
@@ -16,54 +16,27 @@
       --line-strong: #2d374d;
       --text-primary: #f3f6fc;
       --text-secondary: #8c9bb3;
-      --bull-bright: #22c55e;
-      --bear-bright: #ef4444;
-      --brand-blue: #3b82f6;
-      --brand-amber: #f59e0b;
+      --bull: #22c55e;
+      --bear: #ef4444;
+      --amber: #f59e0b;
+      --blue: #3b82f6;
     }
 
     * { box-sizing: border-box; }
 
     body {
-      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
       background: var(--bg-app);
       color: var(--text-primary);
       margin: 0;
-      padding: 0 10px 24px;
+      padding: 10px;
     }
 
-    .top-ticker-wrap {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: linear-gradient(90deg, #111827, #1e293b, #111827);
-      border-bottom: 1px solid var(--line-strong);
-      overflow: hidden;
-      white-space: nowrap;
-      padding: 7px 0;
-      margin: 0 -10px 8px -10px;
-    }
-
-    .top-ticker-track {
-      display: inline-block;
-      padding-left: 100%;
-      animation: moveRight 14s linear infinite;
-      font-weight: 600;
-      font-size: 12.5px;
-      color: #60a5fa;
-      letter-spacing: 0.25px;
-    }
-
-    @keyframes moveRight {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(100vw); }
-    }
-
-    .delta-header {
+    .top-header {
       background: var(--bg-surface);
       border: 1px solid var(--line-subtle);
       border-radius: 8px;
-      padding: 9px 12px;
+      padding: 10px 12px;
       margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
@@ -72,73 +45,64 @@
       gap: 10px;
     }
 
-    .header-left {
+    .brand-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .honcho-mark {
-      background: var(--brand-blue);
+      background: var(--blue);
       color: #fff;
       font-weight: 800;
       font-size: 14px;
       padding: 4px 9px;
       border-radius: 5px;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
     }
 
-    .india-tag {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--brand-amber);
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      padding: 2px 7px;
-      border-radius: 4px;
-    }
-
-    .symbol-pill {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-primary);
+    .pill {
       background: var(--bg-input);
       border: 1px solid var(--line-strong);
       padding: 4px 9px;
       border-radius: 5px;
+      font-size: 12px;
+      font-weight: 700;
     }
 
-    .stats-row {
+    .daily-summary {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
-    .stat-item { display: flex; flex-direction: column; }
-    .stat-label { font-size: 10px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.4px; }
-    .stat-value { font-size: 14px; font-weight: 700; }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
+    .count-chip {
+      background: var(--bg-input);
+      border: 1px solid var(--line-subtle);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
     }
 
-    .terminal-layout {
+    .count-chip.call { color: var(--bull); }
+    .count-chip.put { color: var(--bear); }
+    .count-chip.price { color: #60a5fa; }
+
+    .layout {
       display: grid;
-      grid-template-columns: 1fr 325px;
+      grid-template-columns: 1fr 320px;
       gap: 8px;
       align-items: start;
     }
 
-    @media (max-width: 940px) {
-      .terminal-layout { grid-template-columns: 1fr; }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
     }
 
-    .charts-stack {
+    .stack {
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -151,32 +115,33 @@
       padding: 10px 12px;
     }
 
-    .card-header {
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
     }
 
     #tv_chart_container {
       width: 100%;
-      height: 450px;
-      border: 1px solid var(--line-subtle);
+      height: 430px;
       border-radius: 6px;
       overflow: hidden;
+      border: 1px solid var(--line-subtle);
       background: var(--bg-input);
     }
 
-    .rsi-live-box {
+    .rsi-window {
       background: var(--bg-input);
       border: 1px solid var(--line-subtle);
       border-radius: 6px;
-      padding: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -184,17 +149,19 @@
       gap: 10px;
     }
 
-    .field-block { margin-bottom: 9px; }
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
 
     label {
       display: block;
       font-size: 11px;
-      font-weight: 600;
       color: var(--text-secondary);
       margin-bottom: 4px;
       text-transform: uppercase;
-      letter-spacing: 0.3px;
     }
 
     input, select, button {
@@ -205,326 +172,293 @@
       font-size: 13px;
     }
 
-    input, select { background: var(--bg-input); color: var(--text-primary); }
-    input:focus, select:focus { outline: none; border-color: var(--brand-blue); }
+    input, select {
+      background: var(--bg-input);
+      color: var(--text-primary);
+    }
 
     button {
-      background: var(--brand-blue);
+      background: var(--blue);
       color: #fff;
       font-weight: 700;
-      cursor: pointer;
       border: none;
+      cursor: pointer;
       margin-top: 6px;
     }
 
-    button:hover { background: #2563eb; }
-
-    .btn-mini {
+    .btn-sm {
       width: auto;
       margin: 0;
       padding: 5px 9px;
       font-size: 11px;
-      border: 1px solid var(--line-strong);
       background: var(--bg-elevated);
+      border: 1px solid var(--line-strong);
       color: var(--text-primary);
     }
 
-    .btn-test { background: #4f46e5; border-color: #6366f1; color: #fff; }
-    .btn-reset { background: var(--bg-elevated); border: 1px solid var(--line-strong); color: var(--text-secondary); }
-    .lang-mini { width: auto; margin: 0; padding: 4px 8px; font-size: 11px; }
+    .table-wrap {
+      overflow-x: auto;
+    }
 
-    .call { color: var(--bull-bright); font-weight: 700; }
-    .put { color: var(--bear-bright); font-weight: 700; }
-    .neutral { color: var(--brand-amber); font-weight: 700; }
-    .meta-note { font-size: 11px; color: var(--text-secondary); margin-top: 6px; }
-    a.ext-link { color: #60a5fa; text-decoration: none; font-size: 11px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--line-subtle);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--text-secondary);
+      font-size: 11px;
+      text-transform: uppercase;
+      background: var(--bg-input);
+    }
+
+    .call-txt { color: var(--bull); font-weight: 700; }
+    .put-txt { color: var(--bear); font-weight: 700; }
+    .amber-txt { color: var(--amber); font-weight: 700; }
+
+    .note {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
   </style>
 </head>
 <body>
 
-  <div class="top-ticker-wrap" id="topBanner">
-    <div class="top-ticker-track" id="topBannerText">
-      HONCHO • TRADINGVIEW ETHUSDT CHART, RSI & PRICE RANGE ALERTS ACTIVE
-    </div>
-  </div>
-
-  <div class="delta-header">
-    <div class="header-left">
+  <!-- Top Header: HONCHO + ETHUSDT + Daily Alert Summary -->
+  <div class="top-header">
+    <div class="brand-left">
       <span class="honcho-mark">HONCHO</span>
-      <span class="india-tag">DELTA INDIA</span>
-      <span class="symbol-pill">ETHUSDT</span>
-      <div class="stats-row">
-        <div class="stat-item">
-          <span class="stat-label" id="priceLbl">ETH Price</span>
-          <span class="stat-value" id="ethPrice">Loading...</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label" id="rsiLbl">RSI</span>
-          <span class="stat-value" id="ethRsi">-</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label" id="sigLbl">Signal</span>
-          <span class="stat-value neutral" id="ethSignal">-</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="header-actions">
-      <button class="btn-mini" id="notifBtn" onclick="requestNotifPermission()">Notify On</button>
-      <button class="btn-mini btn-test" id="testBtn" onclick="testAllAlerts()">Test Alert</button>
-      <select id="appLang" class="lang-mini" onchange="onLanguageChange()">
+      <span class="pill">ETHUSDT • 5M FIXED</span>
+      <select id="appLang" class="btn-sm" onchange="onLanguageChange()">
         <option value="en" selected>EN</option>
         <option value="ml">ML</option>
       </select>
+      <button class="btn-sm" id="notifBtn" onclick="requestNotifPermission()">Notify On</button>
+    </div>
+
+    <div class="daily-summary" id="dailySummary">
+      <span class="count-chip call" id="cntCall">CALL: 0</span>
+      <span class="count-chip put" id="cntPut">PUT: 0</span>
+      <span class="count-chip price" id="cntPrice">PRICE: 0</span>
+      <span class="count-chip" id="cntTotal">DAILY TOTAL: 0</span>
     </div>
   </div>
 
-  <div class="terminal-layout">
-    <div class="charts-stack">
+  <div class="layout">
+    <div class="stack">
+      <!-- TradingView ETH 5m Chart (No RSI length shown) -->
       <div class="card">
-        <div class="card-header">
-          <span id="candleChartTitle">TradingView Live ETHUSDT Chart</span>
-          <a class="ext-link" id="tvOpenLink" href="https://www.tradingview.com/chart/?symbol=BINANCE%3AETHUSDT" target="_blank" rel="noopener">Open TradingView ↗</a>
+        <div class="card-title">
+          <span id="chartTitle">TradingView ETHUSDT Chart (5m)</span>
         </div>
         <div id="tv_chart_container"></div>
-        <div class="meta-note" id="sourceStatus">Chart: TradingView Widget • Alerts: Binance Public API</div>
       </div>
 
+      <!-- Separate RSI Window -->
       <div class="card">
-        <div class="card-header">
-          <span id="rsiChartTitle">RSI Alert Readout (Binance Klines)</span>
+        <div class="card-title">
+          <span id="rsiWindowTitle">Separate RSI Window</span>
+          <span id="rsiStatusBadge" class="amber-txt">WAITING</span>
         </div>
-        <div class="rsi-live-box">
+        <div class="rsi-window">
           <div>
-            <div class="stat-label" id="rsiDetailLbl">Live RSI Value</div>
-            <div class="stat-value" id="ethRsiCard">-</div>
+            <div class="note" style="margin:0;" id="rsiLbl">RSI Signal</div>
+            <div id="rsiValText" style="font-size:15px;font-weight:700;">-</div>
           </div>
-          <div>
-            <div class="stat-label" id="tfDetailLbl">Timeframe</div>
-            <div class="stat-value" id="tfCardVal" style="color:#60a5fa;">1m</div>
-          </div>
-          <div>
-            <div class="stat-label" id="sigDetailLbl">Current Signal</div>
-            <div class="stat-value neutral" id="ethSignalCard">-</div>
+          <div style="min-width:140px;">
+            <label id="rsiManualLbl">Manual RSI Check (Optional)</label>
+            <input type="number" id="manualRsiInput" placeholder="e.g. 58" step="0.1" onchange="evaluateAlerts()" />
           </div>
         </div>
+        <div class="two-col">
+          <div>
+            <label id="callLbl">CALL Above</label>
+            <input type="number" id="callLevel" value="55" step="0.5" onchange="saveSettings()" />
+          </div>
+          <div>
+            <label id="putLbl">PUT Below</label>
+            <input type="number" id="putLevel" value="46" step="0.5" onchange="saveSettings()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Option Chain Window -->
+      <div class="card">
+        <div class="card-title">
+          <span id="optTitle">ETH Option Chain</span>
+          <button class="btn-sm" id="refreshOptBtn" onclick="renderOptionChain()">Refresh Chain</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>CALL OI</th>
+                <th>CALL IV</th>
+                <th>STRIKE</th>
+                <th>PUT IV</th>
+                <th>PUT OI</th>
+              </tr>
+            </thead>
+            <tbody id="optionChainBody"></tbody>
+          </table>
+        </div>
+        <div class="note" id="optNote">Sample chain strikes around ETH reference level (connect a broker/exchange feed for live OI).</div>
       </div>
     </div>
 
+    <!-- Right Panel: Separate Price Alert Only -->
     <div class="card">
-      <div class="card-header">
-        <span id="controlsHeading">Alert & RSI Controls</span>
+      <div class="card-title">
+        <span id="priceAlertTitle">Separate Price Alert</span>
       </div>
 
-      <div class="field-block">
-        <label id="tfLabel">Timeframe</label>
-        <select id="timeframe" onchange="onControlChange()">
-          <option value="1m" selected>1m</option>
-          <option value="3m">3m</option>
-          <option value="5m">5m</option>
-          <option value="10m">10m</option>
-          <option value="15m">15m</option>
-          <option value="20m">20m</option>
-          <option value="4h">4h</option>
-        </select>
+      <div class="field-block" style="margin-bottom:8px;">
+        <label id="curPriceLbl">ETH Current Price ($)</label>
+        <input type="number" id="ethSpotPrice" placeholder="e.g. 3350" step="any" onchange="evaluateAlerts()" />
       </div>
 
-      <div class="two-col field-block">
+      <div class="two-col">
         <div>
-          <label id="callLvlLabel">CALL Above</label>
-          <input type="number" id="callLevel" value="55" step="0.5" onchange="saveAndRefresh()" />
+          <label id="aboveLbl">Price Above ($)</label>
+          <input type="number" id="priceAbove" placeholder="e.g. 3500" step="any" onchange="saveSettings()" />
         </div>
         <div>
-          <label id="putLvlLabel">PUT Below</label>
-          <input type="number" id="putLevel" value="46" step="0.5" onchange="saveAndRefresh()" />
+          <label id="belowLbl">Price Below ($)</label>
+          <input type="number" id="priceBelow" placeholder="e.g. 3200" step="any" onchange="saveSettings()" />
         </div>
       </div>
 
-      <div class="card-header" style="margin-top: 12px;">
-        <span id="rangeHeading">Editable Price Range Alert ($)</span>
-      </div>
-
-      <div class="two-col field-block">
-        <div>
-          <label id="rangeMinLabel">Range Min ($)</label>
-          <input type="number" id="rangeMin" placeholder="3100" step="any" onchange="saveAndRefresh()" />
-        </div>
-        <div>
-          <label id="rangeMaxLabel">Range Max ($)</label>
-          <input type="number" id="rangeMax" placeholder="3600" step="any" onchange="saveAndRefresh()" />
-        </div>
-      </div>
-
-      <div class="field-block">
-        <label id="rangeModeLabel">Trigger When</label>
-        <select id="rangeMode" onchange="saveAndRefresh()">
-          <option value="inside" selected>Inside Range (Min - Max)</option>
-          <option value="outside">Outside Range (&lt; Min or &gt; Max)</option>
-        </select>
-      </div>
-
-      <button id="saveRefreshBtn" onclick="saveAndRefresh()">Save & Refresh</button>
-      <button class="btn-reset" id="resetBtn" onclick="resetDefaults()">Reset Defaults</button>
+      <button id="saveBtn" onclick="saveSettings(); evaluateAlerts();">Save & Check Alert</button>
+      <button class="btn-sm" style="width:100%;margin-top:6px;" id="resetDailyBtn" onclick="resetDailyCounts()">Reset Daily Count</button>
     </div>
   </div>
 
   <script src="https://s3.tradingview.com/tv.js"></script>
   <script>
     const FIXED_RSI_LENGTH = 60;
-    const SETTINGS_KEY = "honcho_tv_eth_rsi_v2";
-    const LANG_KEY = "honcho_tv_lang_v1";
-    const lastTriggered = {};
-    let activeHost = "https://api.binance.com";
-    let activeTf = "1m";
-    let hasFetchError = false;
-    let lastChartSignature = "";
+    const FIXED_INTERVAL = "5";
+    const SETTINGS_KEY = "honcho_tv_only_settings_v1";
+    const LANG_KEY = "honcho_tv_only_lang_v1";
 
-    const BINANCE_HOSTS = [
-      "https://api.binance.com",
-      "https://data-api.binance.vision"
-    ];
+    function todayKey() {
+      const d = new Date();
+      return `honcho_daily_alerts_${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    }
 
-    const TV_INTERVAL_MAP = {
-      "1m": "1",
-      "3m": "3",
-      "5m": "5",
-      "10m": "5",
-      "15m": "15",
-      "20m": "15",
-      "4h": "240"
-    };
-
-    const I18N = {
-      en: {
-        htmlLang: "en",
-        priceLbl: "ETH Price",
-        rsiLbl: "RSI",
-        sigLbl: "Signal",
-        notifBtn: "Notify On",
-        testBtn: "Test Alert",
-        candleChartTitle: "TradingView Live ETHUSDT Chart",
-        openTv: "Open TradingView ↗",
-        rsiChartTitle: "RSI Alert Readout (Binance Klines)",
-        rsiDetailLbl: "Live RSI Value",
-        tfDetailLbl: "Timeframe",
-        sigDetailLbl: "Current Signal",
-        controlsHeading: "Alert & RSI Controls",
-        tfLabel: "Timeframe",
-        callLvlLabel: "CALL Above",
-        putLvlLabel: "PUT Below",
-        rangeHeading: "Editable Price Range Alert ($)",
-        rangeMinLabel: "Range Min ($)",
-        rangeMaxLabel: "Range Max ($)",
-        rangeModeLabel: "Trigger When",
-        rangeInsideOpt: "Inside Range (Min - Max)",
-        rangeOutsideOpt: "Outside Range (< Min or > Max)",
-        saveRefreshBtn: "Save & Refresh",
-        resetBtn: "Reset Defaults",
-        insufficientData: "N/A",
-        neutralText: (r) => `NEUTRAL (${r})`,
-        callText: (r, l) => `CALL (${r} > ${l})`,
-        putText: (r, l) => `PUT (${r} < ${l})`,
-        sourceOk: (host, tf) => `TradingView Chart • Alerts: ${host} (${tf})`,
-        sourceErr: "TradingView Chart • Binance API connection failed.",
-        testAlertMsg: "HONCHO Test Alert: Banner, sound & notification active!",
-        callAlertMsg: (tf, r) => `ETHUSDT (${tf}) RSI ${r} — CALL Alert!`,
-        putAlertMsg: (tf, r) => `ETHUSDT (${tf}) RSI ${r} — PUT Alert!`,
-        rangeInsideAlert: (p, min, max) => `ETHUSDT $${p} reached Range ($${min} - $${max})!`,
-        rangeOutsideAlert: (p, min, max) => `ETHUSDT $${p} exited Range ($${min} - $${max})!`,
-        notifUnsupported: "Notifications are not supported in this browser.",
-        notifPermMsg: (perm) => "Notification permission: " + perm,
-        notifTitle: "HONCHO — ETH Alert"
-      },
-      ml: {
-        htmlLang: "ml",
-        priceLbl: "ETH വില",
-        rsiLbl: "RSI",
-        sigLbl: "സിഗ്നൽ",
-        notifBtn: "Notify On",
-        testBtn: "Test Alert",
-        candleChartTitle: "TradingView ലൈവ് ETHUSDT ചാർട്ട്",
-        openTv: "TradingView തുറക്കുക ↗",
-        rsiChartTitle: "RSI അലേർട്ട് റീഡൗട്ട് (Binance ഡാറ്റ)",
-        rsiDetailLbl: "ലൈവ് RSI",
-        tfDetailLbl: "ടൈംഫ്രെയിം",
-        sigDetailLbl: "നിലവിലെ സിഗ്നൽ",
-        controlsHeading: "കൺട്രോൾസ് & RSI അലേർട്ട്",
-        tfLabel: "ടൈംഫ്രെയിം",
-        callLvlLabel: "CALL മുകളിൽ",
-        putLvlLabel: "PUT താഴെ",
-        rangeHeading: "പ്രൈസ് റേഞ്ച് അലേർട്ട് ($)",
-        rangeMinLabel: "റേഞ്ച് Min ($)",
-        rangeMaxLabel: "റേഞ്ച് Max ($)",
-        rangeModeLabel: "ട്രിഗർ രീതി",
-        rangeInsideOpt: "റേഞ്ചിനുള്ളിൽ (Min - Max)",
-        rangeOutsideOpt: "റേഞ്ചിന് പുറത്ത് (< Min or > Max)",
-        saveRefreshBtn: "Save & Refresh",
-        resetBtn: "Reset Defaults",
-        insufficientData: "N/A",
-        neutralText: (r) => `NEUTRAL (${r})`,
-        callText: (r, l) => `CALL (${r} > ${l})`,
-        putText: (r, l) => `PUT (${r} < ${l})`,
-        sourceOk: (host, tf) => `TradingView ചാർട്ട് • അലേർട്ട്: ${host} (${tf})`,
-        sourceErr: "TradingView ചാർട്ട് • Binance API കണക്ട് ചെയ്യാൻ കഴിഞ്ഞില്ല.",
-        testAlertMsg: "HONCHO ടെസ്റ്റ് അലേർട്ട്: ബാനർ, ശബ്ദം, നോട്ടിഫിക്കേഷൻ സജ്ജമാണ്!",
-        callAlertMsg: (tf, r) => `ETHUSDT (${tf}) RSI ${r} — CALL അലേർട്ട്!`,
-        putAlertMsg: (tf, r) => `ETHUSDT (${tf}) RSI ${r} — PUT അലേർട്ട്!`,
-        rangeInsideAlert: (p, min, max) => `ETHUSDT $${p} റേഞ്ചിൽ ($${min} - $${max}) എത്തി!`,
-        rangeOutsideAlert: (p, min, max) => `ETHUSDT $${p} റേഞ്ചിന് ($${min} - $${max}) പുറത്തുപോയി!`,
-        notifUnsupported: "ഈ ബ്രൗസറിൽ Notification പിന്തുണയില്ല.",
-        notifPermMsg: (perm) => "Notification permission: " + perm,
-        notifTitle: "HONCHO — ETH അലേർട്ട്"
+    function getDailyCounts() {
+      try {
+        const raw = localStorage.getItem(todayKey());
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          call: Number(parsed.call || 0),
+          put: Number(parsed.put || 0),
+          price: Number(parsed.price || 0)
+        };
+      } catch (e) {
+        return { call: 0, put: 0, price: 0 };
       }
-    };
-
-    const SETTING_IDS = [
-      "timeframe",
-      "callLevel",
-      "putLevel",
-      "rangeMin",
-      "rangeMax",
-      "rangeMode"
-    ];
-
-    function getLang() {
-      const el = document.getElementById("appLang");
-      return el && I18N[el.value] ? el.value : "en";
     }
 
-    function t() {
-      return I18N[getLang()];
+    function saveDailyCounts(counts) {
+      try {
+        localStorage.setItem(todayKey(), JSON.stringify(counts));
+      } catch (e) {}
+      renderDailySummary(counts);
     }
 
-    function syncBadges() {
-      const tf = document.getElementById("timeframe").value || "1m";
-      document.getElementById("tfCardVal").innerText = tf;
+    function renderDailySummary(counts = getDailyCounts()) {
+      const isMl = document.getElementById("appLang").value === "ml";
+      const total = counts.call + counts.put + counts.price;
+      document.getElementById("cntCall").innerText = `CALL: ${counts.call}`;
+      document.getElementById("cntPut").innerText = `PUT: ${counts.put}`;
+      document.getElementById("cntPrice").innerText = `${isMl ? "വില" : "PRICE"}: ${counts.price}`;
+      document.getElementById("cntTotal").innerText = `${isMl ? "ഇന്ന് ആകെ" : "DAILY TOTAL"}: ${total}`;
     }
 
-    function mountTradingViewChart(force = false) {
-      const tf = document.getElementById("timeframe").value || "1m";
-      const lang = getLang();
-      const sig = `${tf}|${FIXED_RSI_LENGTH}|${lang}`;
-      if (!force && sig === lastChartSignature) return;
-      lastChartSignature = sig;
+    function resetDailyCounts() {
+      saveDailyCounts({ call: 0, put: 0, price: 0 });
+    }
 
+    function recordAlert(type, message) {
+      const counts = getDailyCounts();
+      if (type === "call") counts.call += 1;
+      else if (type === "put") counts.put += 1;
+      else counts.price += 1;
+      saveDailyCounts(counts);
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification("HONCHO Alert", { body: message });
+        } catch (e) {}
+      }
+    }
+
+    function requestNotifPermission() {
+      if (!("Notification" in window)) return;
+      Notification.requestPermission();
+    }
+
+    function saveSettings() {
+      const data = {
+        callLevel: document.getElementById("callLevel").value,
+        putLevel: document.getElementById("putLevel").value,
+        priceAbove: document.getElementById("priceAbove").value,
+        priceBelow: document.getElementById("priceBelow").value,
+        ethSpotPrice: document.getElementById("ethSpotPrice").value
+      };
+      try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (d.callLevel !== undefined) document.getElementById("callLevel").value = d.callLevel;
+        if (d.putLevel !== undefined) document.getElementById("putLevel").value = d.putLevel;
+        if (d.priceAbove !== undefined) document.getElementById("priceAbove").value = d.priceAbove;
+        if (d.priceBelow !== undefined) document.getElementById("priceBelow").value = d.priceBelow;
+        if (d.ethSpotPrice !== undefined) document.getElementById("ethSpotPrice").value = d.ethSpotPrice;
+      } catch (e) {}
+    }
+
+    function onLanguageChange() {
+      const lang = document.getElementById("appLang").value;
+      try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+      const isMl = lang === "ml";
+      document.getElementById("chartTitle").innerText = isMl ? "TradingView ETHUSDT ചാർട്ട് (5m)" : "TradingView ETHUSDT Chart (5m)";
+      document.getElementById("rsiWindowTitle").innerText = isMl ? "സെപ്പറേറ്റ് RSI വിൻഡോ" : "Separate RSI Window";
+      document.getElementById("optTitle").innerText = isMl ? "ETH ഓപ്ഷൻ ചെയിൻ" : "ETH Option Chain";
+      document.getElementById("priceAlertTitle").innerText = isMl ? "സെപ്പറേറ്റ് പ്രൈസ് അലേർട്ട്" : "Separate Price Alert";
+      document.getElementById("saveBtn").innerText = isMl ? "സേവ് & ചെക്ക് അലേർട്ട്" : "Save & Check Alert";
+      renderDailySummary();
+      mountTradingView();
+    }
+
+    function mountTradingView() {
       const container = document.getElementById("tv_chart_container");
-      if (!container) return;
-
-      if (typeof TradingView === "undefined" || !TradingView.widget) {
-        container.innerHTML = `<div style="padding:16px;color:#8c9bb3;font-size:12px;">TradingView script failed to load. Check network or use Open TradingView ↗ above.</div>`;
-        return;
-      }
-
+      if (!container || typeof TradingView === "undefined" || !TradingView.widget) return;
       container.innerHTML = "";
       new TradingView.widget({
         container_id: "tv_chart_container",
         autosize: true,
         symbol: "BINANCE:ETHUSDT",
-        interval: TV_INTERVAL_MAP[tf] || "1",
+        interval: FIXED_INTERVAL,
         timezone: "Asia/Kolkata",
         theme: "dark",
         style: "1",
-        locale: lang,
+        locale: document.getElementById("appLang").value || "en",
         toolbar_bg: "#131823",
         enable_publishing: false,
         allow_symbol_change: false,
@@ -538,322 +472,91 @@
       });
     }
 
-    function applyLanguageUI() {
-      const s = t();
-      document.documentElement.lang = s.htmlLang;
-      document.getElementById("priceLbl").innerText = s.priceLbl;
-      document.getElementById("rsiLbl").innerText = s.rsiLbl;
-      document.getElementById("sigLbl").innerText = s.sigLbl;
-      document.getElementById("notifBtn").innerText = s.notifBtn;
-      document.getElementById("testBtn").innerText = s.testBtn;
-      document.getElementById("candleChartTitle").innerText = s.candleChartTitle;
-      document.getElementById("tvOpenLink").innerText = s.openTv;
-      document.getElementById("rsiChartTitle").innerText = s.rsiChartTitle;
-      document.getElementById("rsiDetailLbl").innerText = s.rsiDetailLbl;
-      document.getElementById("tfDetailLbl").innerText = s.tfDetailLbl;
-      document.getElementById("sigDetailLbl").innerText = s.sigDetailLbl;
-      document.getElementById("controlsHeading").innerText = s.controlsHeading;
-      document.getElementById("tfLabel").innerText = s.tfLabel;
-      document.getElementById("callLvlLabel").innerText = s.callLvlLabel;
-      document.getElementById("putLvlLabel").innerText = s.putLvlLabel;
-      document.getElementById("rangeHeading").innerText = s.rangeHeading;
-      document.getElementById("rangeMinLabel").innerText = s.rangeMinLabel;
-      document.getElementById("rangeMaxLabel").innerText = s.rangeMaxLabel;
-      document.getElementById("rangeModeLabel").innerText = s.rangeModeLabel;
-
-      const modeSel = document.getElementById("rangeMode");
-      modeSel.options[0].text = s.rangeInsideOpt;
-      modeSel.options[1].text = s.rangeOutsideOpt;
-
-      document.getElementById("saveRefreshBtn").innerText = s.saveRefreshBtn;
-      document.getElementById("resetBtn").innerText = s.resetBtn;
-      document.getElementById("sourceStatus").innerText = hasFetchError
-        ? s.sourceErr
-        : s.sourceOk(activeHost, activeTf);
-
-      syncBadges();
-    }
-
-    function loadLanguageFromStorage() {
-      try {
-        const saved = localStorage.getItem(LANG_KEY);
-        if (saved && I18N[saved]) {
-          document.getElementById("appLang").value = saved;
-        }
-      } catch (e) {}
-      applyLanguageUI();
-    }
-
-    function onLanguageChange() {
-      try {
-        localStorage.setItem(LANG_KEY, getLang());
-      } catch (e) {}
-      applyLanguageUI();
-      mountTradingViewChart(true);
-      saveAndRefresh();
-    }
-
-    function saveSettingsToStorage() {
-      const data = {};
-      SETTING_IDS.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) data[id] = el.value;
-      });
-      try {
-        localStorage.setItem(SETTINGS_KEY, JSON.stringify(data));
-      } catch (e) {}
-      syncBadges();
-    }
-
-    function loadSettingsFromStorage() {
-      try {
-        const raw = localStorage.getItem(SETTINGS_KEY);
-        if (!raw) return;
-        const data = JSON.parse(raw);
-        SETTING_IDS.forEach(id => {
-          const el = document.getElementById(id);
-          if (el && data[id] !== undefined && data[id] !== null) {
-            el.value = data[id];
-          }
-        });
-      } catch (e) {}
-      syncBadges();
-    }
-
-    function onControlChange() {
-      saveSettingsToStorage();
-      mountTradingViewChart(false);
-      saveAndRefresh();
-    }
-
-    function resetDefaults() {
-      try {
-        localStorage.removeItem(SETTINGS_KEY);
-      } catch (e) {}
-      document.getElementById("timeframe").value = "1m";
-      document.getElementById("callLevel").value = "55";
-      document.getElementById("putLevel").value = "46";
-      document.getElementById("rangeMin").value = "";
-      document.getElementById("rangeMax").value = "";
-      document.getElementById("rangeMode").value = "inside";
-      mountTradingViewChart(true);
-      saveAndRefresh();
-    }
-
-    function requestNotifPermission() {
-      if (!("Notification" in window)) {
-        alert(t().notifUnsupported);
-        return;
-      }
-      Notification.requestPermission().then(perm => {
-        alert(t().notifPermMsg(perm));
-      });
-    }
-
-    function playAlertSound() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        const notes = [880, 1174.66, 880];
-        notes.forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.value = freq;
-          gain.gain.value = 0.15;
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          const start = ctx.currentTime + idx * 0.14;
-          osc.start(start);
-          osc.stop(start + 0.12);
-        });
-      } catch (e) {}
-    }
-
-    function updateTopBanner(msg) {
-      const track = document.getElementById("topBannerText");
-      track.innerText = "🚨 " + msg + "   •   " + msg + "   •   ";
-      track.style.animation = "none";
-      void track.offsetWidth;
-      track.style.animation = "moveRight 12s linear infinite";
-    }
-
-    function pushAlert(key, msg, bypassCooldown = false) {
+    const lastAlertAt = {};
+    function canFire(key) {
       const now = Date.now();
-      if (!bypassCooldown && lastTriggered[key] && now - lastTriggered[key] < 60000) {
-        return;
-      }
-      lastTriggered[key] = now;
-
-      updateTopBanner(msg);
-      playAlertSound();
-
-      if ("Notification" in window && Notification.permission === "granted") {
-        try {
-          new Notification(t().notifTitle, { body: msg });
-        } catch (e) {}
-      }
+      if (lastAlertAt[key] && now - lastAlertAt[key] < 60000) return false;
+      lastAlertAt[key] = now;
+      return true;
     }
 
-    function testAllAlerts() {
-      pushAlert("TEST", t().testAlertMsg, true);
-    }
-
-    function groupKlines(klines, groupSize) {
-      const grouped = [];
-      for (let i = 0; i + groupSize <= klines.length; i += groupSize) {
-        const chunk = klines.slice(i, i + groupSize);
-        grouped.push(parseFloat(chunk[chunk.length - 1][4]));
-      }
-      return grouped;
-    }
-
-    async function fetchEthCloses(tf, neededCandles) {
-      let apiInterval = tf;
-      let groupSize = 1;
-      if (tf === "10m") {
-        apiInterval = "5m";
-        groupSize = 2;
-      } else if (tf === "20m") {
-        apiInterval = "5m";
-        groupSize = 4;
-      }
-
-      const limit = Math.min(1000, Math.max(250, neededCandles * groupSize + 20));
-      let lastErr = null;
-
-      for (const host of BINANCE_HOSTS) {
-        try {
-          const url = `${host}/api/v3/klines?symbol=ETHUSDT&interval=${apiInterval}&limit=${limit}`;
-          const res = await fetch(url);
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const data = await res.json();
-          if (!Array.isArray(data) || data.length === 0) throw new Error("Empty data");
-
-          activeHost = host;
-          activeTf = tf;
-          hasFetchError = false;
-          document.getElementById("sourceStatus").innerText = t().sourceOk(host, tf);
-
-          return groupSize > 1 ? groupKlines(data, groupSize) : data.map(k => parseFloat(k[4]));
-        } catch (err) {
-          lastErr = err;
-        }
-      }
-      throw lastErr || new Error("Binance fetch failed");
-    }
-
-    function calculateRSI(closes, length) {
-      if (closes.length <= length) return null;
-      let gains = 0;
-      let losses = 0;
-      for (let i = 1; i <= length; i++) {
-        const diff = closes[i] - closes[i - 1];
-        if (diff >= 0) gains += diff;
-        else losses += Math.abs(diff);
-      }
-
-      let avgGain = gains / length;
-      let avgLoss = losses / length;
-      for (let i = length + 1; i < closes.length; i++) {
-        const diff = closes[i] - closes[i - 1];
-        const gain = diff > 0 ? diff : 0;
-        const loss = diff < 0 ? Math.abs(diff) : 0;
-        avgGain = (avgGain * (length - 1) + gain) / length;
-        avgLoss = (avgLoss * (length - 1) + loss) / length;
-      }
-
-      if (avgLoss === 0) return 100;
-      return 100 - (100 / (1 + avgGain / avgLoss));
-    }
-
-    async function saveAndRefresh() {
-      saveSettingsToStorage();
-      const s = t();
-      const tf = document.getElementById("timeframe").value;
-      const length = FIXED_RSI_LENGTH;
+    function evaluateAlerts() {
+      saveSettings();
+      const rsiVal = parseFloat(document.getElementById("manualRsiInput").value);
       const callLvl = parseFloat(document.getElementById("callLevel").value || "55");
       const putLvl = parseFloat(document.getElementById("putLevel").value || "46");
-      const rMin = parseFloat(document.getElementById("rangeMin").value);
-      const rMax = parseFloat(document.getElementById("rangeMax").value);
-      const rMode = document.getElementById("rangeMode").value;
+      const spot = parseFloat(document.getElementById("ethSpotPrice").value);
+      const above = parseFloat(document.getElementById("priceAbove").value);
+      const below = parseFloat(document.getElementById("priceBelow").value);
 
-      try {
-        const closes = await fetchEthCloses(tf, length + 90);
-        const currentPrice = closes[closes.length - 1];
-        const currentRsi = calculateRSI(closes, length);
+      const badge = document.getElementById("rsiStatusBadge");
+      const txt = document.getElementById("rsiValText");
 
-        document.getElementById("ethPrice").innerText = `$${currentPrice.toFixed(2)}`;
-        const rsiText = currentRsi !== null && !isNaN(currentRsi)
-          ? currentRsi.toFixed(2)
-          : s.insufficientData;
-
-        document.getElementById("ethRsi").innerText = rsiText;
-        document.getElementById("ethRsiCard").innerText = rsiText;
-
-        const sigTop = document.getElementById("ethSignal");
-        const sigCard = document.getElementById("ethSignalCard");
-
-        if (currentRsi !== null && !isNaN(currentRsi)) {
-          const rStr = currentRsi.toFixed(2);
-          if (currentRsi > callLvl) {
-            const txt = s.callText(rStr, callLvl);
-            sigTop.innerText = txt;
-            sigCard.innerText = txt;
-            sigTop.className = "stat-value call";
-            sigCard.className = "stat-value call";
-            pushAlert(`ETH_CALL_${tf}`, s.callAlertMsg(tf, rStr));
-          } else if (currentRsi < putLvl) {
-            const txt = s.putText(rStr, putLvl);
-            sigTop.innerText = txt;
-            sigCard.innerText = txt;
-            sigTop.className = "stat-value put";
-            sigCard.className = "stat-value put";
-            pushAlert(`ETH_PUT_${tf}`, s.putAlertMsg(tf, rStr));
-          } else {
-            const txt = s.neutralText(rStr);
-            sigTop.innerText = txt;
-            sigCard.innerText = txt;
-            sigTop.className = "stat-value neutral";
-            sigCard.className = "stat-value neutral";
-          }
+      if (!isNaN(rsiVal)) {
+        if (rsiVal > callLvl) {
+          badge.innerText = "CALL";
+          badge.className = "call-txt";
+          txt.innerText = `RSI ${rsiVal} (> ${callLvl})`;
+          if (canFire("rsi_call")) recordAlert("call", `ETH RSI ${rsiVal} CALL`);
+        } else if (rsiVal < putLvl) {
+          badge.innerText = "PUT";
+          badge.className = "put-txt";
+          txt.innerText = `RSI ${rsiVal} (< ${putLvl})`;
+          if (canFire("rsi_put")) recordAlert("put", `ETH RSI ${rsiVal} PUT`);
+        } else {
+          badge.innerText = "NEUTRAL";
+          badge.className = "amber-txt";
+          txt.innerText = `RSI ${rsiVal}`;
         }
+      }
 
-        const hasMin = !isNaN(rMin);
-        const hasMax = !isNaN(rMax);
-        const pStr = currentPrice.toFixed(2);
-
-        if (rMode === "inside" && hasMin && hasMax) {
-          const low = Math.min(rMin, rMax);
-          const high = Math.max(rMin, rMax);
-          if (currentPrice >= low && currentPrice <= high) {
-            pushAlert("ETH_RANGE_IN", s.rangeInsideAlert(pStr, low, high));
-          }
-        } else if (rMode === "outside") {
-          if (hasMin && hasMax) {
-            const low = Math.min(rMin, rMax);
-            const high = Math.max(rMin, rMax);
-            if (currentPrice < low || currentPrice > high) {
-              pushAlert("ETH_RANGE_OUT", s.rangeOutsideAlert(pStr, low, high));
-            }
-          } else if (hasMin && currentPrice <= rMin) {
-            pushAlert("ETH_RANGE_MIN", s.rangeOutsideAlert(pStr, rMin, rMin));
-          } else if (hasMax && currentPrice >= rMax) {
-            pushAlert("ETH_RANGE_MAX", s.rangeOutsideAlert(pStr, rMax, rMax));
-          }
+      if (!isNaN(spot)) {
+        if (!isNaN(above) && spot >= above && canFire("price_above")) {
+          recordAlert("price", `ETH $${spot} >= $${above}`);
         }
-      } catch (err) {
-        console.error(err);
-        hasFetchError = true;
-        document.getElementById("sourceStatus").innerText = s.sourceErr;
+        if (!isNaN(below) && spot <= below && canFire("price_below")) {
+          recordAlert("price", `ETH $${spot} <= $${below}`);
+        }
+        renderOptionChain(spot);
       }
     }
 
-    loadSettingsFromStorage();
-    loadLanguageFromStorage();
-    mountTradingViewChart(true);
-    saveAndRefresh();
-    setInterval(saveAndRefresh, 10000);
+    function renderOptionChain(basePrice) {
+      const spotInput = parseFloat(document.getElementById("ethSpotPrice").value);
+      const center = !isNaN(basePrice) ? basePrice : (!isNaN(spotInput) ? spotInput : 3300);
+      const step = 50;
+      const start = Math.round(center / step) * step - step * 3;
+      const tbody = document.getElementById("optionChainBody");
+      tbody.innerHTML = "";
+
+      for (let i = 0; i < 7; i++) {
+        const strike = start + i * step;
+        const dist = Math.abs(center - strike);
+        const callOi = Math.max(120, Math.round(1800 - dist * 1.4));
+        const putOi = Math.max(120, Math.round(1650 - dist * 1.2));
+        const iv = (54 + i * 1.8).toFixed(1) + "%";
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="call-txt">${callOi}</td>
+          <td>${iv}</td>
+          <td><strong>$${strike}</strong></td>
+          <td>${iv}</td>
+          <td class="put-txt">${putOi}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    try {
+      const savedLang = localStorage.getItem(LANG_KEY);
+      if (savedLang) document.getElementById("appLang").value = savedLang;
+    } catch (e) {}
+
+    loadSettings();
+    renderDailySummary();
+    renderOptionChain();
+    mountTradingView();
   </script>
 </body>
 </html>
