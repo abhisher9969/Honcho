@@ -1,25 +1,23 @@
 {
   "name": "HONCHO",
   "short_name": "ഹോഞ്ചോ",
-  "description": "HONCHO — Ethereum Price Alert Web App",
+  "description": "HONCHO — Binance BTC & ETH RSI and Price Alert App",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b0e14",
-  "theme_color": "#0b0e14",
+  "background_color": "#0b1120",
+  "theme_color": "#1d4ed8",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "./105486.png",
+      "src": "https://cdn-icons-png.flaticon.com/512/5968/5968260.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     },
     {
-      "src": "./105486.png",
+      "src": "https://cdn-icons-png.flaticon.com/512/5968/5968260.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     }
   ]
 }
