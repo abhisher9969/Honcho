@@ -26,7 +26,7 @@
   nav button{background:none;border:0;color:var(--mute);font-size:14px;padding:8px 10px;border-radius:6px}
   nav button.on{color:var(--gold);background:var(--panel)}
   .legend{padding:4px 12px 0;font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums;
-    min-height:30px;line-height:1.5}
+    min-height:44px;line-height:1.5}
   .legend span{margin-right:8px}
   #wrap{position:relative;flex:1;min-height:0}
   canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
@@ -67,6 +67,7 @@
   <label>RSI <input id="rp" type="number" min="2" max="50" value="14" inputmode="numeric"></label>
   <label>OB <input id="ob" type="number" min="50" max="99" value="70" inputmode="numeric"></label>
   <label>OS <input id="os" type="number" min="1" max="50" value="30" inputmode="numeric"></label>
+  <label>QStick <input id="qp" type="number" min="1" max="50" value="8" inputmode="numeric"></label>
   <span class="sig" id="sig"></span>
 </footer>
 
@@ -78,7 +79,7 @@
 
   const $ = id => document.getElementById(id);
   const cv = $("cv"), ctx = cv.getContext("2d");
-  const state = { sym:"ETHUSDT", tf:"15m", c:[], st:[], rsi:[], count:90, off:0, cross:null, ws:null, token:0 };
+  const state = { sym:"ETHUSDT", tf:"15m", c:[], st:[], rsi:[], qs:[], count:90, off:0, cross:null, ws:null, token:0 };
 
   /* ---------- timeframe buttons ---------- */
   TF.forEach(t => {
@@ -90,7 +91,7 @@
   const markTF = () => [...$("tf").children].forEach(b => b.classList.toggle("on", b.dataset.tf === state.tf));
 
   $("sym").onchange = e => { state.sym = e.target.value; load(); };
-  ["per","mul","rp","ob","os"].forEach(id => $(id).onchange = () => { compute(); draw(); });
+  ["per","mul","rp","ob","os","qp"].forEach(id => $(id).onchange = () => { compute(); draw(); });
 
   /* ---------- indicators ---------- */
   function compute(){
@@ -124,6 +125,16 @@
       else { g = (g*(R-1)+up)/R; l = (l*(R-1)+dn)/R; rsi[i] = l === 0 ? 100 : 100 - 100/(1+g/l); }
     }
     state.rsi = rsi;
+
+    // QStick: simple moving average of (close - open)
+    const Q = Math.max(1, +$("qp").value || 8), qs = new Array(n).fill(null);
+    let sum = 0;
+    for (let i = 0; i < n; i++){
+      sum += c[i].c - c[i].o;
+      if (i >= Q) sum -= c[i-Q].c - c[i-Q].o;
+      if (i >= Q - 1) qs[i] = sum / Q;
+    }
+    state.qs = qs;
     updateHeader();
   }
 
@@ -198,7 +209,7 @@
   function legend(i){
     const k = state.c[i]; if (!k) return;
     const d = dec(k.c), cl = k.c >= k.o ? "up" : "down";
-    const s = state.st[i], r = state.rsi[i];
+    const s = state.st[i], r = state.rsi[i], q = state.qs[i];
     const OB = +$("ob").value || 70, OS = +$("os").value || 30;
     const zone = r == null ? "" : r >= OB ? " Overbought" : r <= OS ? " Oversold" : "";
     $("legend").innerHTML =
@@ -206,7 +217,8 @@
       `<span>O <b class="${cl}">${fmt(k.o,d)}</b></span><span>H <b class="${cl}">${fmt(k.h,d)}</b></span>` +
       `<span>L <b class="${cl}">${fmt(k.l,d)}</b></span><span>C <b class="${cl}">${fmt(k.c,d)}</b></span><br>` +
       `<span style="color:${s ? (s.d===1?"var(--up)":"var(--down)") : "var(--mute)"}">Supertrend ${s ? fmt(s.v,d) : "--"}</span>` +
-      `<span style="color:var(--gold)">RSI ${r != null ? r.toFixed(1) : "--"}${zone}</span>`;
+      `<span style="color:var(--gold)">RSI ${r != null ? r.toFixed(1) : "--"}${zone}</span>` +
+      `<span style="color:#5b8def">QStick ${q != null ? fmt(q, d) : "--"}</span>`;
   }
 
   /* ---------- drawing ---------- */
@@ -223,8 +235,8 @@
 
     const axisW = 58, timeH = 18, gap = 8;
     const body = H - timeH;
-    const rsiH = Math.max(50, body * 0.2);
-    const mainH = body - rsiH - gap;
+    const rsiH = Math.max(44, body * 0.14);   // height of each lower pane (RSI, QStick)
+    const mainH = body - 2 * (rsiH + gap);
     const plotW = W - axisW;
 
     const end = c.length - state.off;
@@ -325,6 +337,43 @@
       ctx.fillRect(plotW, rY(lr) - 8, axisW, 16);
       ctx.fillStyle = "#0b0e11"; ctx.fillText(lr.toFixed(1), plotW + 4, rY(lr));
     }
+
+    // pane title for RSI
+    ctx.textAlign = "left"; ctx.fillStyle = "#848e9c";
+    ctx.fillText("RSI " + (+$("rp").value || 14), 6, rt + 9);
+
+    // QStick pane (separate area below RSI)
+    const qt = rt + rsiH + gap;
+    ctx.strokeStyle = "#1e2329"; ctx.lineWidth = 1;
+    ctx.strokeRect(0.5, qt + 0.5, plotW - 1, rsiH - 1);
+    let qm = 0;
+    for (let i = start; i < end; i++) if (state.qs[i] != null) qm = Math.max(qm, Math.abs(state.qs[i]));
+    qm = qm || 1;
+    const qY = v => qt + rsiH / 2 - v / qm * (rsiH / 2 - 6);
+    ctx.setLineDash([3,3]); ctx.strokeStyle = "#848e9c"; ctx.globalAlpha = .6;
+    ctx.beginPath(); ctx.moveTo(0, qY(0)); ctx.lineTo(plotW, qY(0)); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
+    ctx.fillStyle = "#848e9c"; ctx.fillText("0", plotW + 5, qY(0));
+    for (let i = start; i < end; i++){
+      const q = state.qs[i]; if (q == null) continue;
+      const y = qY(q), y0 = qY(0);
+      ctx.fillStyle = q >= 0 ? "rgba(14,203,129,.55)" : "rgba(246,70,93,.55)";
+      ctx.fillRect(X(i) - cw*0.35, Math.min(y, y0), cw*0.7, Math.max(1, Math.abs(y - y0)));
+    }
+    ctx.strokeStyle = "#5b8def"; ctx.lineWidth = 1.5; ctx.beginPath(); began = false;
+    for (let i = start; i < end; i++){
+      const q = state.qs[i]; if (q == null) continue;
+      began ? ctx.lineTo(X(i), qY(q)) : ctx.moveTo(X(i), qY(q)); began = true;
+    }
+    ctx.stroke();
+    const lq = state.qs[end-1];
+    if (lq != null){
+      ctx.fillStyle = lq >= 0 ? "#0ecb81" : "#f6465d";
+      ctx.fillRect(plotW, qY(lq) - 8, axisW, 16);
+      ctx.fillStyle = "#0b0e11"; ctx.fillText(fmt(lq, d), plotW + 4, qY(lq));
+    }
+    ctx.fillStyle = "#848e9c";
+    ctx.fillText("QStick " + (+$("qp").value || 8), 6, qt + 9);
 
     // time axis
     ctx.fillStyle = "#848e9c"; ctx.textAlign = "center";
