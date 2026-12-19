@@ -1,787 +1,113 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HONCHO — ETH, BTC & Gold Alerts</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./105486.png" />
-  <link rel="icon" type="image/png" sizes="512x512" href="./105486.png" />
-  <link rel="apple-touch-icon" href="./105486.png" />
-  <meta name="theme-color" content="#0b0e14" />
-  <style>
-    :root {
-      --bg-app: #0b0e14;
-      --bg-surface: #131823;
-      --bg-elevated: #192030;
-      --bg-input: #0d111a;
-      --line-subtle: #1f2738;
-      --line-strong: #2d374d;
-      --text-primary: #f3f6fc;
-      --text-secondary: #8c9bb3;
-      --bull: #22c55e;
-      --bear: #ef4444;
-      --amber: #f59e0b;
-      --blue: #3b82f6;
+function formatShortDateTime(ms) {
+  const d = new Date(ms);
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mi = String(d.getMinutes()).padStart(2, "0");
+  return `${dd}/${mm} ${hh}:${mi}`;
+}
+
+function drawSuperTrendChart(series) {
+  const canvas = document.getElementById("stChartCanvas");
+  if (!canvas) return;
+  const view = series.slice(-70);
+  if (!view.length) return;
+
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(280, Math.floor(rect.width || 400));
+  const h = Math.max(170, Math.floor(rect.height || 230));
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const padL = 8, padR = 58, padT = 18, padB = 28;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+
+  const allVals = view.flatMap(p => [p.close, p.value]);
+  let minV = Math.min(...allVals);
+  let maxV = Math.max(...allVals);
+  if (maxV === minV) maxV = minV + 1;
+
+  const toX = (i) => padL + (view.length === 1 ? 0 : (i / (view.length - 1)) * plotW);
+  const toY = (v) => padT + (1 - (v - minV) / (maxV - minV)) * plotH;
+
+  // Horizontal price grid
+  ctx.strokeStyle = "#192234";
+  ctx.fillStyle = "#8c9bb3";
+  ctx.font = "10px system-ui, sans-serif";
+  for (let g = 0; g <= 3; g++) {
+    const y = padT + (g / 3) * plotH;
+    const lbl = (maxV - (g / 3) * (maxV - minV)).toFixed(1);
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(padL + plotW, y);
+    ctx.stroke();
+    ctx.fillText("$" + lbl, padL + plotW + 4, y + 3);
+  }
+
+  // Bottom Date & Time axis labels
+  const labelSteps = 4;
+  ctx.fillStyle = "#8c9bb3";
+  ctx.font = "9.5px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  for (let s = 0; s < labelSteps; s++) {
+    const idx = Math.round((s / (labelSteps - 1)) * (view.length - 1));
+    const x = toX(idx);
+    const ts = view[idx].time;
+    if (ts) ctx.fillText(formatShortDateTime(ts), x, h - 8);
+  }
+  ctx.textAlign = "left";
+
+  // SuperTrend line
+  for (let i = 1; i < view.length; i++) {
+    const p = view[i];
+    ctx.strokeStyle = p.direction === "UP" ? "#22c55e" : "#ef4444";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(toX(i - 1), toY(view[i - 1].value));
+    ctx.lineTo(toX(i), toY(p.value));
+    ctx.stroke();
+  }
+
+  // ETH close overlay
+  ctx.strokeStyle = "#e2e8f0";
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  view.forEach((p, i) => {
+    const x = toX(i), y = toY(p.close);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Draw CALL / PUT signal markers with time
+  view.forEach((p, i) => {
+    if (!p.signal) return;
+    const x = toX(i);
+    const y = toY(p.close);
+    const isCall = p.signal === "CALL";
+    const color = isCall ? "#22c55e" : "#ef4444";
+    const timeOnly = p.time ? new Date(p.time).toTimeString().slice(0, 5) : "";
+
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.font = "bold 10px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    const labelY = isCall ? Math.max(padT + 10, y - 10) : Math.min(padT + plotH - 6, y + 14);
+    ctx.fillText(`${isCall ? "▲ CALL" : "▼ PUT"}`, x, labelY);
+    if (timeOnly) {
+      ctx.font = "9px system-ui, sans-serif";
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillText(timeOnly, x, isCall ? labelY - 10 : labelY + 10);
     }
-
-    *, *::before, *::after { box-sizing: border-box; }
-
-    body {
-      font-family: "Inter", system-ui, -apple-system, sans-serif;
-      background: var(--bg-app);
-      color: var(--text-primary);
-      margin: 0;
-      padding: 0 10px 18px;
-    }
-
-    /* Top Running Banner with Current Values */
-    .top-ticker-wrap {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: linear-gradient(90deg, #0f172a, #1d4ed8, #0f172a);
-      border-bottom: 1px solid var(--line-strong);
-      overflow: hidden;
-      white-space: nowrap;
-      padding: 8px 0;
-      margin: 0 -10px 10px -10px;
-    }
-
-    .top-ticker-track {
-      display: inline-block;
-      padding-left: 100%;
-      animation: tickerMove 18s linear infinite;
-      font-weight: 700;
-      font-size: 13px;
-      color: #ffffff;
-      letter-spacing: 0.3px;
-    }
-
-    @keyframes tickerMove {
-      0% { transform: translateX(0%); }
-      100% { transform: translateX(-200%); }
-    }
-
-    .top-header {
-      background: var(--bg-surface);
-      border: 1px solid var(--line-subtle);
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .brand-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .brand-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      object-fit: cover;
-      border: 1px solid var(--line-strong);
-    }
-
-    .honcho-mark {
-      background: var(--blue);
-      color: #fff;
-      font-weight: 800;
-      font-size: 14px;
-      padding: 4px 9px;
-      border-radius: 5px;
-      letter-spacing: 0.6px;
-    }
-
-    .pill {
-      background: var(--bg-input);
-      border: 1px solid var(--line-strong);
-      padding: 4px 9px;
-      border-radius: 5px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .daily-summary {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .count-chip {
-      background: var(--bg-input);
-      border: 1px solid var(--line-subtle);
-      border-radius: 6px;
-      padding: 4px 9px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .count-chip.call { color: var(--bull); }
-    .count-chip.put { color: var(--bear); }
-    .count-chip.price { color: #60a5fa; }
-
-    .layout {
-      display: grid;
-      grid-template-columns: 1fr 345px;
-      gap: 8px;
-      align-items: start;
-    }
-
-    @media (max-width: 960px) {
-      .layout { grid-template-columns: 1fr; }
-    }
-
-    .card {
-      background: var(--bg-surface);
-      border: 1px solid var(--line-subtle);
-      border-radius: 8px;
-      padding: 10px 12px;
-    }
-
-    .card-title {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: var(--text-secondary);
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    #tv_chart_container {
-      width: 100%;
-      height: 550px;
-      border-radius: 6px;
-      overflow: hidden;
-      border: 1px solid var(--line-subtle);
-      background: var(--bg-input);
-    }
-
-    .price-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    .price-box {
-      background: var(--bg-input);
-      border: 1px solid var(--line-subtle);
-      border-radius: 6px;
-      padding: 8px;
-    }
-
-    .price-lbl {
-      font-size: 10px;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      display: block;
-    }
-
-    .price-val {
-      font-size: 13px;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-
-    .two-col {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .three-col {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    label {
-      display: block;
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-bottom: 4px;
-      text-transform: uppercase;
-    }
-
-    input, select, button {
-      width: 100%;
-      padding: 7px 9px;
-      border-radius: 6px;
-      border: 1px solid var(--line-strong);
-      font-size: 13px;
-    }
-
-    input, select {
-      background: var(--bg-input);
-      color: var(--text-primary);
-    }
-
-    button {
-      background: var(--blue);
-      color: #fff;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-      margin-top: 6px;
-    }
-
-    button:hover { background: #2563eb; }
-
-    .btn-sm {
-      width: auto;
-      margin: 0;
-      padding: 5px 9px;
-      font-size: 11px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--line-strong);
-      color: var(--text-primary);
-    }
-
-    .call-txt { color: var(--bull); font-weight: 700; }
-    .put-txt { color: var(--bear); font-weight: 700; }
-    .amber-txt { color: var(--amber); font-weight: 700; }
-
-    .note {
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-top: 6px;
-    }
-  </style>
-</head>
-<body>
-
-  <!-- Top Running Banner -->
-  <div class="top-ticker-wrap">
-    <div class="top-ticker-track" id="topTickerText">
-      HONCHO LIVE • ETH: Loading... • BTC: Loading... • GOLD: Loading...
-    </div>
-  </div>
-
-  <!-- Top Header -->
-  <div class="top-header">
-    <div class="brand-left">
-      <img src="./105486.png" alt="HONCHO Icon" class="brand-icon" />
-      <span class="honcho-mark">HONCHO</span>
-      <span class="pill" id="ethHeaderPill">ETH • 5M</span>
-      <select id="appLang" class="btn-sm" onchange="onLanguageChange()">
-        <option value="en" selected>EN</option>
-        <option value="ml">ML</option>
-      </select>
-      <button class="btn-sm" id="notifBtn" onclick="requestNotifPermission()">Notify On</button>
-      <button class="btn-sm" id="muteBtn" onclick="toggleMute()">Bell On</button>
-      <button class="btn-sm" id="bellTestBtn" onclick="playCallingBell()">Bell Test</button>
-    </div>
-
-    <div class="daily-summary">
-      <span class="count-chip call" id="cntCall">CALL: 0</span>
-      <span class="count-chip put" id="cntPut">PUT: 0</span>
-      <span class="count-chip price" id="cntPrice">PRICE: 0</span>
-      <span class="count-chip" id="cntTotal">DAILY TOTAL: 0</span>
-    </div>
-  </div>
-
-  <div class="layout">
-    <!-- Main Screen: TradingView ETH Chart Only -->
-    <div class="card">
-      <div class="card-title">
-        <span id="chartTitle">Ethereum Chart (TradingView • 5m)</span>
-        <span id="ethLivePrice" class="amber-txt">Loading...</span>
-      </div>
-      <div id="tv_chart_container"></div>
-    </div>
-
-    <!-- Side Panel: Prices, SuperTrend, Symbol Change, Daily CALL/PUT/Signals & Price Alert -->
-    <div class="card">
-      <div class="card-title">
-        <span id="panelTitle">Prices & Alert Controls</span>
-      </div>
-
-      <div class="price-grid">
-        <div class="price-box">
-          <span class="price-lbl">ETH</span>
-          <div class="price-val amber-txt" id="ethBoxVal">-</div>
-        </div>
-        <div class="price-box">
-          <span class="price-lbl">BTC</span>
-          <div class="price-val call-txt" id="btcBoxVal">-</div>
-        </div>
-        <div class="price-box">
-          <span class="price-lbl">GOLD</span>
-          <div class="price-val" style="color:#facc15;" id="goldBoxVal">-</div>
-        </div>
-      </div>
-
-      <!-- SuperTrend (5m) -->
-      <div class="two-col">
-        <div class="price-box">
-          <span class="price-lbl" id="stTrendLbl">SuperTrend (5m)</span>
-          <div class="price-val amber-txt" id="stTrendVal">-</div>
-        </div>
-        <div class="price-box">
-          <span class="price-lbl" id="stLineLbl">ST Level</span>
-          <div class="price-val" id="stLineVal">-</div>
-        </div>
-      </div>
-
-      <!-- Change BTC & Gold Symbols -->
-      <div class="two-col">
-        <div>
-          <label id="btcSymLbl">BTC Symbol (TV)</label>
-          <input type="text" id="btcSymbol" value="BINANCE:BTCUSDT" onchange="saveSettings(); syncPrices();" />
-        </div>
-        <div>
-          <label id="goldSymLbl">Gold Symbol (TV)</label>
-          <input type="text" id="goldSymbol" value="TVC:GOLD" onchange="saveSettings(); syncPrices();" />
-        </div>
-      </div>
-
-      <!-- Daily CALL / PUT / Signals Per Day Breakdown -->
-      <div class="three-col">
-        <div class="price-box">
-          <span class="price-lbl" id="dailyCallLbl">Daily CALL</span>
-          <div class="price-val call-txt" id="sideCallCount">0</div>
-        </div>
-        <div class="price-box">
-          <span class="price-lbl" id="dailyPutLbl">Daily PUT</span>
-          <div class="price-val put-txt" id="sidePutCount">0</div>
-        </div>
-        <div class="price-box">
-          <span class="price-lbl" id="dailySignalsLbl">Signals / Day</span>
-          <div class="price-val" style="color:#60a5fa;" id="sideSignalsCount">0</div>
-        </div>
-      </div>
-
-      <!-- Thresholds & Editable Price Range Alert -->
-      <div class="two-col">
-        <div>
-          <label id="callThrLbl">CALL Above</label>
-          <input type="number" id="callLevel" value="55" step="0.5" onchange="saveSettings()" />
-        </div>
-        <div>
-          <label id="putThrLbl">PUT Below</label>
-          <input type="number" id="putLevel" value="46" step="0.5" onchange="saveSettings()" />
-        </div>
-      </div>
-
-      <div class="two-col">
-        <div>
-          <label id="aboveLbl">ETH Price Above ($)</label>
-          <input type="number" id="priceAbove" placeholder="e.g. 3600" step="any" onchange="saveSettings()" />
-        </div>
-        <div>
-          <label id="belowLbl">ETH Price Below ($)</label>
-          <input type="number" id="priceBelow" placeholder="e.g. 3100" step="any" onchange="saveSettings()" />
-        </div>
-      </div>
-
-      <button id="saveBtn" onclick="saveSettings(); syncPrices();">Save & Sync</button>
-      <button class="btn-sm" style="width:100%;margin-top:6px;" id="resetDailyBtn" onclick="resetDailyCounts()">Reset Daily Count</button>
-      <div class="note" id="syncStatus">Syncing live prices...</div>
-    </div>
-  </div>
-
-  <script src="https://s3.tradingview.com/tv.js"></script>
-  <script>
-    const FIXED_WINDOW = 60;
-    const FIXED_INTERVAL = "5";
-    const ST_PERIOD = 10;
-    const ST_MULTIPLIER = 3;
-    const SETTINGS_KEY = "honcho_v6_settings";
-    const LANG_KEY = "honcho_v6_lang";
-    const MUTE_KEY = "honcho_v6_muted";
-    const FEED_HOSTS = ["https://data-api.binance.vision", "https://api.binance.com"];
-    const lastAlertAt = {};
-    let isMuted = false;
-    let lastStDirection = null;
-    let latestValues = { eth: null, btc: null, gold: null };
-
-    function todayKey() {
-      const d = new Date();
-      return `honcho_v6_daily_${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-    }
-
-    function getDailyCounts() {
-      try {
-        const raw = localStorage.getItem(todayKey());
-        const p = raw ? JSON.parse(raw) : {};
-        return {
-          call: Number(p.call || 0),
-          put: Number(p.put || 0),
-          price: Number(p.price || 0),
-          signals: Number(p.signals || 0)
-        };
-      } catch (e) {
-        return { call: 0, put: 0, price: 0, signals: 0 };
-      }
-    }
-
-    function saveDailyCounts(counts) {
-      try { localStorage.setItem(todayKey(), JSON.stringify(counts)); } catch (e) {}
-      renderCounts(counts);
-    }
-
-    function renderCounts(c = getDailyCounts()) {
-      const isMl = document.getElementById("appLang").value === "ml";
-      const signalsPerDay = c.signals || (c.call + c.put);
-      const total = c.call + c.put + c.price;
-
-      document.getElementById("cntCall").innerText = `CALL: ${c.call}`;
-      document.getElementById("cntPut").innerText = `PUT: ${c.put}`;
-      document.getElementById("cntPrice").innerText = `${isMl ? "വില" : "PRICE"}: ${c.price}`;
-      document.getElementById("cntTotal").innerText = `${isMl ? "ഇന്ന് ആകെ" : "DAILY TOTAL"}: ${total}`;
-      document.getElementById("sideCallCount").innerText = String(c.call);
-      document.getElementById("sidePutCount").innerText = String(c.put);
-      document.getElementById("sideSignalsCount").innerText = String(signalsPerDay);
-    }
-
-    function resetDailyCounts() {
-      saveDailyCounts({ call: 0, put: 0, price: 0, signals: 0 });
-    }
-
-    function renderMuteButton() {
-      const isMl = document.getElementById("appLang").value === "ml";
-      document.getElementById("muteBtn").innerText = isMuted
-        ? (isMl ? "Bell Muted" : "Bell Muted")
-        : (isMl ? "Bell On" : "Bell On");
-    }
-
-    function toggleMute() {
-      isMuted = !isMuted;
-      try { localStorage.setItem(MUTE_KEY, isMuted ? "1" : "0"); } catch (e) {}
-      renderMuteButton();
-    }
-
-    /* Calling Bell Ringtone */
-    function playCallingBell() {
-      if (isMuted) return;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        const rings = [0, 0.26, 0.52];
-        rings.forEach(offset => {
-          const osc1 = ctx.createOscillator();
-          const osc2 = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc1.type = "sine";
-          osc2.type = "triangle";
-          osc1.frequency.setValueAtTime(1046.5, ctx.currentTime + offset);
-          osc2.frequency.setValueAtTime(1567.98, ctx.currentTime + offset);
-          gain.gain.setValueAtTime(0.001, ctx.currentTime + offset);
-          gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + offset + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + offset + 0.22);
-          osc1.connect(gain);
-          osc2.connect(gain);
-          gain.connect(ctx.destination);
-          osc1.start(ctx.currentTime + offset);
-          osc2.start(ctx.currentTime + offset);
-          osc1.stop(ctx.currentTime + offset + 0.23);
-          osc2.stop(ctx.currentTime + offset + 0.23);
-        });
-      } catch (e) {}
-    }
-
-    function canFire(key) {
-      const now = Date.now();
-      if (lastAlertAt[key] && now - lastAlertAt[key] < 60000) return false;
-      lastAlertAt[key] = now;
-      return true;
-    }
-
-    function recordAlert(type, msg) {
-      const c = getDailyCounts();
-      if (type === "call") {
-        c.call += 1;
-        c.signals += 1;
-      } else if (type === "put") {
-        c.put += 1;
-        c.signals += 1;
-      } else {
-        c.price += 1;
-      }
-      saveDailyCounts(c);
-      playCallingBell();
-      if ("Notification" in window && Notification.permission === "granted") {
-        try { new Notification("HONCHO Alert", { body: msg }); } catch (e) {}
-      }
-    }
-
-    function requestNotifPermission() {
-      if ("Notification" in window) Notification.requestPermission();
-    }
-
-    function saveSettings() {
-      const data = {
-        btcSymbol: document.getElementById("btcSymbol").value.trim() || "BINANCE:BTCUSDT",
-        goldSymbol: document.getElementById("goldSymbol").value.trim() || "TVC:GOLD",
-        callLevel: document.getElementById("callLevel").value,
-        putLevel: document.getElementById("putLevel").value,
-        priceAbove: document.getElementById("priceAbove").value,
-        priceBelow: document.getElementById("priceBelow").value
-      };
-      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(data)); } catch (e) {}
-    }
-
-    function loadSettings() {
-      try {
-        const raw = localStorage.getItem(SETTINGS_KEY);
-        if (!raw) return;
-        const d = JSON.parse(raw);
-        if (d.btcSymbol) document.getElementById("btcSymbol").value = d.btcSymbol;
-        if (d.goldSymbol) document.getElementById("goldSymbol").value = d.goldSymbol;
-        if (d.callLevel !== undefined) document.getElementById("callLevel").value = d.callLevel;
-        if (d.putLevel !== undefined) document.getElementById("putLevel").value = d.putLevel;
-        if (d.priceAbove !== undefined) document.getElementById("priceAbove").value = d.priceAbove;
-        if (d.priceBelow !== undefined) document.getElementById("priceBelow").value = d.priceBelow;
-      } catch (e) {}
-    }
-
-    function onLanguageChange() {
-      const lang = document.getElementById("appLang").value;
-      try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
-      const isMl = lang === "ml";
-      document.getElementById("chartTitle").innerText = isMl ? "ഇത്തീറിയം ചാർട്ട് (TradingView • 5m)" : "Ethereum Chart (TradingView • 5m)";
-      document.getElementById("panelTitle").innerText = isMl ? "പ്രൈസുകളും അലേർട്ട് കൺട്രോളുകളും" : "Prices & Alert Controls";
-      document.getElementById("dailyCallLbl").innerText = isMl ? "ഡെയിലി CALL" : "Daily CALL";
-      document.getElementById("dailyPutLbl").innerText = isMl ? "ഡെയിലി PUT" : "Daily PUT";
-      document.getElementById("dailySignalsLbl").innerText = isMl ? "സിഗ്നലുകൾ / ദിവസം" : "Signals / Day";
-      document.getElementById("stTrendLbl").innerText = isMl ? "സൂപ്പർട്രെൻഡ് (5m)" : "SuperTrend (5m)";
-      document.getElementById("stLineLbl").innerText = isMl ? "ST ലെവൽ" : "ST Level";
-      document.getElementById("saveBtn").innerText = isMl ? "സേവ് & സിങ്ക്" : "Save & Sync";
-      renderCounts();
-      renderMuteButton();
-      updateBanner();
-      mountTradingView();
-    }
-
-    function mountTradingView() {
-      const container = document.getElementById("tv_chart_container");
-      if (!container || typeof TradingView === "undefined" || !TradingView.widget) return;
-      container.innerHTML = "";
-      new TradingView.widget({
-        container_id: "tv_chart_container",
-        autosize: true,
-        symbol: "BINANCE:ETHUSDT",
-        interval: FIXED_INTERVAL,
-        timezone: "Asia/Kolkata",
-        theme: "dark",
-        style: "1",
-        locale: document.getElementById("appLang").value || "en",
-        toolbar_bg: "#131823",
-        enable_publishing: false,
-        allow_symbol_change: false,
-        hide_side_toolbar: false
-      });
-    }
-
-    function updateBanner() {
-      const eth = latestValues.eth ? `$${latestValues.eth.toFixed(2)}` : "Loading...";
-      const btc = latestValues.btc ? `$${latestValues.btc.toFixed(2)}` : "Loading...";
-      const gold = latestValues.gold ? `$${latestValues.gold.toFixed(2)}` : "Loading...";
-      const line = `HONCHO • ETH: ${eth} • BTC: ${btc} • GOLD: ${gold}`;
-      document.getElementById("topTickerText").innerText = `${line}   |   ${line}   |   ${line}`;
-    }
-
-    async function fetchTicker(symbol) {
-      for (const host of FEED_HOSTS) {
-        try {
-          const res = await fetch(`${host}/api/v3/ticker/price?symbol=${symbol}`);
-          if (!res.ok) continue;
-          const d = await res.json();
-          if (d && d.price) return parseFloat(d.price);
-        } catch (e) {}
-      }
-      return null;
-    }
-
-    async function fetchOhlc(symbol, interval, limit) {
-      for (const host of FEED_HOSTS) {
-        try {
-          const res = await fetch(`${host}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=${limit}`);
-          if (!res.ok) continue;
-          const arr = await res.json();
-          if (Array.isArray(arr) && arr.length) {
-            return arr.map(k => ({
-              high: parseFloat(k[2]),
-              low: parseFloat(k[3]),
-              close: parseFloat(k[4])
-            }));
-          }
-        } catch (e) {}
-      }
-      return null;
-    }
-
-    function computeInternalBand(closes, length) {
-      if (!closes || closes.length <= length) return null;
-      let gains = 0, losses = 0;
-      for (let i = 1; i <= length; i++) {
-        const diff = closes[i] - closes[i - 1];
-        if (diff >= 0) gains += diff;
-        else losses += Math.abs(diff);
-      }
-      let avgGain = gains / length;
-      let avgLoss = losses / length;
-      for (let i = length + 1; i < closes.length; i++) {
-        const diff = closes[i] - closes[i - 1];
-        avgGain = (avgGain * (length - 1) + (diff > 0 ? diff : 0)) / length;
-        avgLoss = (avgLoss * (length - 1) + (diff < 0 ? Math.abs(diff) : 0)) / length;
-      }
-      return avgLoss === 0 ? 100 : 100 - (100 / (1 + avgGain / avgLoss));
-    }
-
-    function computeSuperTrend(candles, period = ST_PERIOD, multiplier = ST_MULTIPLIER) {
-      if (!candles || candles.length <= period) return null;
-
-      const tr = [];
-      for (let i = 0; i < candles.length; i++) {
-        const c = candles[i];
-        if (i === 0) {
-          tr.push(c.high - c.low);
-        } else {
-          const prevClose = candles[i - 1].close;
-          tr.push(Math.max(c.high - c.low, Math.abs(c.high - prevClose), Math.abs(c.low - prevClose)));
-        }
-      }
-
-      let atr = tr.slice(0, period).reduce((a, b) => a + b, 0) / period;
-      let upperBand = 0;
-      let lowerBand = 0;
-      let superTrend = 0;
-      let isBull = true;
-
-      for (let i = period; i < candles.length; i++) {
-        atr = (atr * (period - 1) + tr[i]) / period;
-        const hl2 = (candles[i].high + candles[i].low) / 2;
-        const basicUpper = hl2 + multiplier * atr;
-        const basicLower = hl2 - multiplier * atr;
-
-        if (i === period) {
-          upperBand = basicUpper;
-          lowerBand = basicLower;
-          isBull = candles[i].close >= hl2;
-          superTrend = isBull ? lowerBand : upperBand;
-          continue;
-        }
-
-        const prevClose = candles[i - 1].close;
-        upperBand = (basicUpper < upperBand || prevClose > upperBand) ? basicUpper : upperBand;
-        lowerBand = (basicLower > lowerBand || prevClose < lowerBand) ? basicLower : lowerBand;
-
-        if (superTrend === upperBand) {
-          isBull = candles[i].close > upperBand;
-        } else {
-          isBull = candles[i].close >= lowerBand;
-        }
-        superTrend = isBull ? lowerBand : upperBand;
-      }
-
-      return { direction: isBull ? "UP" : "DOWN", value: superTrend };
-    }
-
-    async function fetchGoldReference() {
-      try {
-        const res = await fetch("https://api.frankfurter.app/latest?from=XAU&to=USD");
-        if (!res.ok) return null;
-        const d = await res.json();
-        return d && d.rates && d.rates.USD ? Number(d.rates.USD) : null;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    async function syncPrices() {
-      const [eth, btc, gold, ohlc5m] = await Promise.all([
-        fetchTicker("ETHUSDT"),
-        fetchTicker("BTCUSDT"),
-        fetchGoldReference(),
-        fetchOhlc("ETHUSDT", "5m", 220)
-      ]);
-
-      if (eth !== null) {
-        latestValues.eth = eth;
-        document.getElementById("ethLivePrice").innerText = `$${eth.toFixed(2)}`;
-        document.getElementById("ethBoxVal").innerText = `$${eth.toFixed(2)}`;
-
-        const above = parseFloat(document.getElementById("priceAbove").value);
-        const below = parseFloat(document.getElementById("priceBelow").value);
-        if (!isNaN(above) && eth >= above && canFire("eth_above")) {
-          recordAlert("price", `ETH $${eth.toFixed(2)} >= $${above}`);
-        }
-        if (!isNaN(below) && eth <= below && canFire("eth_below")) {
-          recordAlert("price", `ETH $${eth.toFixed(2)} <= $${below}`);
-        }
-      }
-
-      if (btc !== null) {
-        latestValues.btc = btc;
-        document.getElementById("btcBoxVal").innerText = `$${btc.toFixed(2)}`;
-      }
-
-      if (gold !== null) {
-        latestValues.gold = gold;
-        document.getElementById("goldBoxVal").innerText = `$${gold.toFixed(2)}`;
-      }
-
-      if (ohlc5m) {
-        const closes5m = ohlc5m.map(c => c.close);
-        const callLvl = parseFloat(document.getElementById("callLevel").value || "55");
-        const putLvl = parseFloat(document.getElementById("putLevel").value || "46");
-        const score = computeInternalBand(closes5m, FIXED_WINDOW);
-        if (score !== null) {
-          if (score > callLvl && canFire("band_call")) {
-            recordAlert("call", `HONCHO CALL (${score.toFixed(1)})`);
-          } else if (score < putLvl && canFire("band_put")) {
-            recordAlert("put", `HONCHO PUT (${score.toFixed(1)})`);
-          }
-        }
-
-        const st = computeSuperTrend(ohlc5m);
-        if (st) {
-          const stTrendEl = document.getElementById("stTrendVal");
-          const stLineEl = document.getElementById("stLineVal");
-          stTrendEl.innerText = st.direction === "UP" ? "UPTREND" : "DOWNTREND";
-          stTrendEl.className = st.direction === "UP" ? "price-val call-txt" : "price-val put-txt";
-          stLineEl.innerText = `$${st.value.toFixed(2)}`;
-
-          if (lastStDirection && lastStDirection !== st.direction && canFire(`st_flip_${st.direction}`)) {
-            recordAlert(st.direction === "UP" ? "call" : "put", `ETH SuperTrend ${st.direction}`);
-          }
-          lastStDirection = st.direction;
-        }
-      }
-
-      updateBanner();
-      document.getElementById("syncStatus").innerText = `Synced: ${new Date().toLocaleTimeString()}`;
-    }
-
-    try {
-      const savedLang = localStorage.getItem(LANG_KEY);
-      if (savedLang) document.getElementById("appLang").value = savedLang;
-      isMuted = localStorage.getItem(MUTE_KEY) === "1";
-    } catch (e) {}
-
-    loadSettings();
-    renderMuteButton();
-    renderCounts();
-    mountTradingView();
-    updateBanner();
-    syncPrices();
-    setInterval(syncPrices, 15000);
-  </script>
-</body>
-</html>
+    ctx.textAlign = "left";
+  });
+}
