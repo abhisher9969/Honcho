@@ -1,313 +1,363 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0b0e11">
-<title>Trade</title>
-<style>
-:root{--bg:#0b0e11;--p:#181a20;--l:#2b3139;--t:#eaecef;--m:#848e9c;--u:#0ecb81;--d:#f6465d;--g:#f0b90b}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--t);font:13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
-body{display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
-.u{color:var(--u)}.d{color:var(--d)}
-header{background:var(--p);padding:10px 12px 8px;border-radius:0 0 8px 8px}
-.r{display:flex;justify-content:space-between;align-items:center}
-select{background:var(--bg);color:var(--t);border:1px solid var(--l);border-radius:6px;font:600 16px system-ui;padding:5px 8px}
-.px{text-align:right;line-height:1.15}.px b{font-size:22px;font-variant-numeric:tabular-nums}.px small{display:block}
-.st{display:flex;justify-content:space-between;margin-top:8px;color:var(--m);font-size:11.5px}.st b{color:var(--t);font-weight:500}
-.tabs{display:flex;border-bottom:1px solid var(--l);margin-top:4px}
-.tabs button,.tf button{background:none;border:0;color:var(--m);font:600 13px system-ui;padding:10px 12px;border-bottom:2px solid transparent}
-.tabs button.on{color:var(--t);border-bottom-color:var(--g)}
-main{flex:1;min-height:0;position:relative}
-main>section{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg)}
-main>section.on{display:flex}
-.tf{display:flex;padding:0 6px;overflow-x:auto}.tf button{padding:7px 9px;font-weight:500}.tf button.on{color:var(--g);background:var(--p);border-radius:5px}
-#lg{padding:2px 12px 4px;font-size:11.5px;color:var(--m);min-height:18px}
-.wrap{position:relative;flex:1;min-height:0}
-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.h,.row{display:grid;grid-template-columns:1.2fr 1fr 1fr;padding:3px 12px;font-variant-numeric:tabular-nums}
-.h{color:var(--m);font-size:11.5px}.h span:nth-child(n+2),.row span:nth-child(n+2){text-align:right}
-.row{position:relative;background:linear-gradient(to left,var(--c) var(--w,0%),transparent var(--w,0%))}
-.row.a{--c:rgba(246,70,93,.16)}.row.b{--c:rgba(14,203,129,.16)}.row.t{--c:transparent}
-.mid{padding:6px 12px;font:600 17px system-ui;border-block:1px solid var(--l);margin:3px 0}
-.scroll{flex:1;overflow:auto}
-@media(min-width:900px){
- .tabs{display:none}
- main{display:grid;grid-template-columns:1fr 320px;grid-template-rows:1fr 1fr;gap:4px}
- main>section{position:static;display:flex;min-height:0}
- #chart{grid-row:1/3}
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HONCHO — NSE TradingView & Indicators</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./105486.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./105486.png" />
+  <link rel="apple-touch-icon" href="./105486.png" />
+  <meta name="theme-color" content="#0b0e14" />
+  <style>
+    :root {
+      --bg-app: #0b0e14;
+      --bg-surface: #131823;
+      --bg-elevated: #192030;
+      --bg-input: #0d111a;
+      --line-subtle: #1f2738;
+      --line-strong: #2d374d;
+      --text-primary: #f3f6fc;
+      --text-secondary: #8c9bb3;
+      --bull: #22c55e;
+      --bear: #ef4444;
+      --amber: #f59e0b;
+      --blue: #3b82f6;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      margin: 0;
+      padding: 10px;
+    }
+
+    .top-header {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid var(--line-strong);
+    }
+
+    .honcho-mark {
+      background: var(--blue);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 4px 9px;
+      border-radius: 5px;
+      letter-spacing: 0.6px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 8px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #tv_chart_container {
+      width: 100%;
+      height: 580px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--line-subtle);
+      background: var(--bg-input);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    input, select, button, a.btn-link {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--line-strong);
+      font-size: 13px;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+
+    input, select {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      text-align: left;
+    }
+
+    button, a.btn-link {
+      background: var(--blue);
+      color: #fff;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    button:hover, a.btn-link:hover { background: #2563eb; }
+
+    .btn-sm {
+      width: auto;
+      margin: 0;
+      padding: 5px 9px;
+      font-size: 11px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-strong);
+      color: var(--text-primary);
+    }
+
+    .note {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+
+    .badge-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 10px;
+    }
+
+    .badge {
+      background: var(--bg-input);
+      border: 1px solid var(--line-strong);
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+  </style>
 </head>
 <body>
 
-<header>
-  <div class="r">
-    <select id="sym" aria-label="Pair">
-      <option value="ETHUSDT">ETH/USDT</option><option value="BTCUSDT">BTC/USDT</option>
-      <option value="BNBUSDT">BNB/USDT</option><option value="SOLUSDT">SOL/USDT</option>
-      <option value="XRPUSDT">XRP/USDT</option><option value="DOGEUSDT">DOGE/USDT</option>
-    </select>
-    <div class="px"><b id="last">--</b><small id="chg">--</small></div>
+  <div class="top-header">
+    <div class="brand-left">
+      <img src="./105486.png" alt="HONCHO Icon" class="brand-icon" />
+      <span class="honcho-mark">HONCHO</span>
+      <select id="symbolSelect" class="btn-sm" onchange="mountTradingView()">
+        <option value="NSE:NIFTY" selected>NSE:NIFTY</option>
+        <option value="NSE:BANKNIFTY">NSE:BANKNIFTY</option>
+        <option value="NSE:CNXFINANCE">NSE:FINNIFTY</option>
+        <option value="BINANCE:ETHUSDT">ETHUSDT</option>
+      </select>
+      <select id="tfSelect" class="btn-sm" onchange="mountTradingView()">
+        <option value="1">1m</option>
+        <option value="5" selected>5m</option>
+        <option value="15">15m</option>
+        <option value="60">1h</option>
+        <option value="D">1D</option>
+      </select>
+      <select id="appLang" class="btn-sm" onchange="onLanguageChange()">
+        <option value="en" selected>EN</option>
+        <option value="ml">ML</option>
+      </select>
+    </div>
+
+    <div class="brand-left">
+      <a class="btn-sm" style="text-decoration:none;" href="https://www.nseindia.com/option-chain" target="_blank" rel="noopener noreferrer">
+        NSE Option Chain ↗
+      </a>
+    </div>
   </div>
-  <div class="st"><span>24h High <b id="hi">--</b></span><span>24h Low <b id="lo">--</b></span><span>Vol(USDT) <b id="vol">--</b></span></div>
-</header>
 
-<nav class="tabs" id="tabs">
-  <button data-t="chart" class="on">Chart</button><button data-t="book">Order Book</button><button data-t="trades">Trades</button>
-</nav>
+  <div class="layout">
+    <div class="card">
+      <div class="card-title">
+        <span id="chartTitle">TradingView Live Chart</span>
+        <span id="activeSymLabel" style="color:var(--amber);">NSE:NIFTY • 5m</span>
+      </div>
+      <div id="tv_chart_container"></div>
+    </div>
 
-<main>
-  <section id="chart" class="on">
-    <div class="tf" id="tf"></div>
-    <div id="lg"></div>
-    <div class="wrap"><canvas id="cv"></canvas></div>
-  </section>
-  <section id="book">
-    <div class="h"><span>Price</span><span>Amount</span><span>Total</span></div>
-    <div class="scroll"><div id="asks"></div><div class="mid" id="mid">--</div><div id="bids"></div></div>
-  </section>
-  <section id="trades">
-    <div class="h"><span>Price</span><span>Amount</span><span>Time</span></div>
-    <div class="scroll" id="tr"></div>
-  </section>
-</main>
+    <div class="card">
+      <div class="card-title">
+        <span id="panelTitle">Indicator Settings</span>
+      </div>
 
-<script>
-(() => {
-  /* ---- settings: change these to tune indicators ---- */
-  const P = 10, M = 3;      // Supertrend ATR period / factor
-  const R = 14;             // RSI period
-  const Q = 8;              // QStick period
+      <div class="badge-list">
+        <span class="badge">Supertrend</span>
+        <span class="badge">EMA (MA)</span>
+        <span class="badge">RSI</span>
+        <span class="badge">QStick (Pine)</span>
+      </div>
 
-  const REST = "https://api.binance.com/api/v3";
-  const WSU  = "wss://stream.binance.com:9443/stream?streams=";
-  const $ = id => document.getElementById(id);
-  const cv = $("cv"), ctx = cv.getContext("2d");
-  const S = { sym:"ETHUSDT", tf:"15m", c:[], st:[], rs:[], qs:[], n:90, off:0, ws:null, tr:[], last:0 };
-  let tok = 0;
+      <div class="two-col">
+        <div>
+          <label for="stPeriod">ST ATR Length</label>
+          <input type="number" id="stPeriod" value="10" min="1" max="50" />
+        </div>
+        <div>
+          <label for="stMult">ST Factor</label>
+          <input type="number" id="stMult" value="3" min="0.5" max="10" step="0.5" />
+        </div>
+      </div>
 
-  const dec = v => v >= 1000 ? 2 : v >= 1 ? 3 : 5;
-  const f = (v, d) => (+v).toLocaleString("en-US", { minimumFractionDigits:d, maximumFractionDigits:d });
-  const q = new Set();
-  const later = fn => { if (!q.size) requestAnimationFrame(() => { q.forEach(g => g()); q.clear(); }); q.add(fn); };
+      <div class="two-col">
+        <div>
+          <label for="maLen">EMA Length</label>
+          <input type="number" id="maLen" value="20" min="2" max="200" />
+        </div>
+        <div>
+          <label for="rsiLen">RSI Length</label>
+          <input type="number" id="rsiLen" value="14" min="2" max="50" />
+        </div>
+      </div>
 
-  /* ---- tabs (mobile) ---- */
-  $("tabs").onclick = e => {
-    const b = e.target.closest("button"); if (!b) return;
-    [...$("tabs").children].forEach(x => x.classList.toggle("on", x === b));
-    document.querySelectorAll("main>section").forEach(s => s.classList.toggle("on", s.id === b.dataset.t));
-    draw();
-  };
-  ["1m","5m","15m","1h","4h","1d"].forEach(t => {
-    const b = document.createElement("button"); b.textContent = t; b.dataset.tf = t;
-    b.onclick = () => { S.tf = t; load(); }; $("tf").appendChild(b);
-  });
-  $("sym").onchange = e => { S.sym = e.target.value; S.tr = []; load(); };
+      <button id="applyBtn" onclick="saveSettings(); mountTradingView();">Apply to Chart</button>
+      <a class="btn-link btn-secondary" href="https://www.nseindia.com/option-chain" target="_blank" rel="noopener noreferrer">
+        Open Live NSE Option Chain
+      </a>
 
-  /* ---- indicators ---- */
-  function calc(){
-    const c = S.c, n = c.length;
-    let atr = 0, fu = 0, fl = 0, dir = 1, g = 0, l = 0, sum = 0;
-    S.st = []; S.rs = []; S.qs = [];
-    for (let i = 0; i < n; i++){
-      const k = c[i], pc = i ? c[i-1].c : k.c;
-      const tr = Math.max(k.h - k.l, Math.abs(k.h - pc), Math.abs(k.l - pc));
-      atr = i < P ? (atr * i + tr) / (i + 1) : (atr * (P - 1) + tr) / P;
-      const m = (k.h + k.l) / 2, bu = m + M * atr, bl = m - M * atr;
-      if (!i){ fu = bu; fl = bl; }
-      else {
-        fu = (bu < fu || pc > fu) ? bu : fu;
-        fl = (bl > fl || pc < fl) ? bl : fl;
-        if (dir === 1 && k.c < fl) dir = -1; else if (dir === -1 && k.c > fu) dir = 1;
-      }
-      S.st[i] = i >= P ? { v: dir === 1 ? fl : fu, d: dir } : null;
-      if (i){
-        const d = k.c - pc, u = Math.max(d, 0), w = Math.max(-d, 0);
-        if (i <= R){ g += u; l += w; if (i === R){ g /= R; l /= R; } }
-        else { g = (g * (R - 1) + u) / R; l = (l * (R - 1) + w) / R; }
-        S.rs[i] = i >= R ? (l ? 100 - 100 / (1 + g / l) : 100) : null;
-      } else S.rs[i] = null;
-      sum += k.c - k.o; if (i >= Q) sum -= c[i-Q].c - c[i-Q].o;
-      S.qs[i] = i >= Q - 1 ? sum / Q : null;
-    }
-  }
+      <div class="note" id="infoNote">
+        Built-in TradingView studies load <b>Supertrend</b>, <b>Moving Average (EMA)</b>, and <b>RSI</b>. For <b>QStick</b> directly on the TradingView chart, paste the combined Pine Script from our previous step into TradingView's Pine Editor.
+      </div>
+    </div>
+  </div>
 
-  /* ---- data ---- */
-  async function load(){
-    const my = ++tok;
-    [...$("tf").children].forEach(b => b.classList.toggle("on", b.dataset.tf === S.tf));
-    if (S.ws){ S.ws.onclose = null; S.ws.close(); }
-    try {
-      const r = await fetch(`${REST}/klines?symbol=${S.sym}&interval=${S.tf}&limit=500`);
-      if (!r.ok) throw 0;
-      const j = await r.json(); if (my !== tok) return;
-      S.c = j.map(k => ({ t:k[0], o:+k[1], h:+k[2], l:+k[3], c:+k[4], v:+k[5] }));
-      S.off = 0; calc(); draw();
-    } catch (e){ $("lg").textContent = "Couldn't load data. Check your internet connection."; }
-    stream(my);
-  }
+  <script src="https://s3.tradingview.com/tv.js"></script>
+  <script>
+    const SETTINGS_KEY = "honcho_nse_tv_settings_v1";
 
-  function stream(my){
-    const s = S.sym.toLowerCase();
-    const ws = S.ws = new WebSocket(WSU + [`${s}@ticker`, `${s}@kline_${S.tf}`, `${s}@depth20@100ms`, `${s}@trade`].join("/"));
-    ws.onmessage = ev => {
-      if (my !== tok) return;
-      const { stream: st, data: d } = JSON.parse(ev.data);
-      if (st.endsWith("@ticker")) ticker(d);
-      else if (st.includes("@kline")){
-        const k = d.k, b = { t:k.t, o:+k.o, h:+k.h, l:+k.l, c:+k.c, v:+k.v };
-        const e = S.c[S.c.length - 1];
-        if (e && e.t === b.t) S.c[S.c.length - 1] = b; else { S.c.push(b); if (S.c.length > 1000) S.c.shift(); }
-        calc(); later(draw);
-      }
-      else if (st.includes("@depth")) later(() => book(d));
-      else { S.tr.unshift(d); if (S.tr.length > 40) S.tr.pop(); later(trades); }
-    };
-    ws.onclose = () => { if (my === tok) setTimeout(() => my === tok && stream(my), 2000); };
-  }
-
-  function ticker(d){
-    const dd = dec(+d.c), up = +d.P >= 0;
-    S.last = +d.c;
-    $("last").textContent = f(d.c, dd); $("last").className = up ? "u" : "d";
-    $("chg").textContent = (up ? "+" : "") + (+d.P).toFixed(2) + "%"; $("chg").className = up ? "u" : "d";
-    $("hi").textContent = f(d.h, dd); $("lo").textContent = f(d.l, dd);
-    $("vol").textContent = (+d.q).toLocaleString("en-US", { maximumFractionDigits:0 });
-    $("mid").textContent = f(d.c, dd); $("mid").className = "mid " + (up ? "u" : "d");
-  }
-
-  function book(d){
-    const N = 12, dd = dec(S.last || +d.bids[0][0]);
-    const side = (arr, cls) => {
-      let cum = 0; const rows = arr.slice(0, N).map(([p, a]) => { cum += +a; return [p, a, cum]; });
-      const mx = cum || 1;
-      return rows.map(([p, a, c]) =>
-        `<div class="row ${cls}" style="--w:${(c / mx * 100).toFixed(0)}%"><span class="${cls === "a" ? "d" : "u"}">${f(p, dd)}</span><span>${(+a).toFixed(4)}</span><span>${c.toFixed(3)}</span></div>`);
-    };
-    $("asks").innerHTML = side(d.asks, "a").reverse().join("");
-    $("bids").innerHTML = side(d.bids, "b").join("");
-  }
-
-  function trades(){
-    const dd = dec(S.last || 1);
-    $("tr").innerHTML = S.tr.map(t =>
-      `<div class="row t"><span class="${t.m ? "d" : "u"}">${f(t.p, dd)}</span><span>${(+t.q).toFixed(4)}</span><span>${new Date(t.T).toLocaleTimeString([], {hour12:false})}</span></div>`).join("");
-  }
-
-  /* ---- chart ---- */
-  function draw(){
-    const dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight, c = S.c;
-    if (!W || !H || !c.length) return;
-    cv.width = W * dpr; cv.height = H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    const aw = 54, th = 16, gap = 6, body = H - th, ph = Math.max(40, body * .14), mh = body - 2 * (ph + gap), pw = W - aw;
-    const end = c.length - S.off, start = Math.max(0, end - S.n), cw = pw / S.n;
-    const X = i => (i - (end - S.n) + .5) * cw;
-    let hi = -1e18, lo = 1e18, vm = 0;
-    for (let i = start; i < end; i++){
-      hi = Math.max(hi, c[i].h); lo = Math.min(lo, c[i].l); vm = Math.max(vm, c[i].v);
-      const s = S.st[i]; if (s){ hi = Math.max(hi, s.v); lo = Math.min(lo, s.v); }
-    }
-    const pad = (hi - lo) * .08 || 1; hi += pad; lo -= pad;
-    const vh = mh * .16, Y = p => 4 + (hi - p) / (hi - lo) * (mh - 8 - vh * .6), d = dec(c[end-1].c);
-    ctx.font = "11px system-ui"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
-
-    const tag = (y, txt, col) => { ctx.fillStyle = col; ctx.fillRect(pw, y - 8, aw, 16); ctx.fillStyle = "#0b0e11"; ctx.fillText(txt, pw + 3, y); };
-    const dash = (y, col, lab) => {
-      ctx.setLineDash([3, 3]); ctx.strokeStyle = col; ctx.globalAlpha = .6; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(pw, y); ctx.stroke();
-      ctx.setLineDash([]); ctx.globalAlpha = 1; if (lab != null){ ctx.fillStyle = col; ctx.fillText(lab, pw + 4, y); }
-    };
-    const line = (arr, Yf, col) => {
-      ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath(); let b = 0;
-      for (let i = start; i < end; i++){ const v = arr[i]; if (v == null) continue; b ? ctx.lineTo(X(i), Yf(v)) : ctx.moveTo(X(i), Yf(v)); b = 1; }
-      ctx.stroke();
-    };
-
-    // grid + price axis
-    ctx.lineWidth = 1;
-    for (let g = 0; g <= 4; g++){
-      const p = lo + (hi - lo) * g / 4, y = Math.round(Y(p)) + .5; if (y < 6 || y > mh - 6) continue;
-      ctx.strokeStyle = "#1e2329"; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(pw, y); ctx.stroke();
-      ctx.fillStyle = "#848e9c"; ctx.fillText(f(p, d), pw + 4, y);
-    }
-    // volume + candles
-    for (let i = start; i < end; i++){
-      const k = c[i], up = k.c >= k.o, col = up ? "#0ecb81" : "#f6465d", x = X(i), h = vm ? k.v / vm * vh : 0;
-      ctx.fillStyle = up ? "rgba(14,203,129,.28)" : "rgba(246,70,93,.28)"; ctx.fillRect(x - cw * .35, mh - h, cw * .7, h);
-      ctx.strokeStyle = ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, Y(k.h)); ctx.lineTo(x, Y(k.l)); ctx.stroke();
-      const y1 = Y(Math.max(k.o, k.c)), y2 = Y(Math.min(k.o, k.c));
-      ctx.fillRect(x - cw * .35, y1, cw * .7, Math.max(1, y2 - y1));
-    }
-    // supertrend (coloured runs)
-    ctx.lineWidth = 2; let run = null;
-    const flush = () => { if (run && run.p.length > 1){ ctx.strokeStyle = run.d === 1 ? "#0ecb81" : "#f6465d"; ctx.beginPath(); run.p.forEach((p, j) => j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); } };
-    for (let i = start; i < end; i++){
-      const s = S.st[i]; if (!s){ flush(); run = null; continue; }
-      if (!run || run.d !== s.d){ flush(); run = { d:s.d, p:[] }; }
-      run.p.push([X(i), Y(s.v)]);
-    }
-    flush();
-    // last price
-    const lc = c[end-1], up = lc.c >= lc.o; ctx.lineWidth = 1;
-    dash(Y(lc.c), up ? "#0ecb81" : "#f6465d"); tag(Y(lc.c), f(lc.c, d), up ? "#0ecb81" : "#f6465d");
-
-    // RSI pane
-    const rt = mh + gap, rY = v => rt + 4 + (100 - v) / 100 * (ph - 8);
-    ctx.strokeStyle = "#1e2329"; ctx.strokeRect(.5, rt + .5, pw - 1, ph - 1);
-    ctx.fillStyle = "rgba(246,70,93,.10)"; ctx.fillRect(0, rY(100), pw, rY(70) - rY(100));
-    ctx.fillStyle = "rgba(14,203,129,.10)"; ctx.fillRect(0, rY(30), pw, rY(0) - rY(30));
-    dash(rY(30), "#0ecb81", 30); dash(rY(50), "#848e9c", 50); dash(rY(70), "#f6465d", 70);
-    line(S.rs, rY, "#f0b90b");
-    const lr = S.rs[end-1]; if (lr != null) tag(rY(lr), lr.toFixed(1), lr >= 70 ? "#f6465d" : lr <= 30 ? "#0ecb81" : "#f0b90b");
-    ctx.fillStyle = "#848e9c"; ctx.fillText("RSI " + R, 6, rt + 9);
-
-    // QStick pane
-    const qt = rt + ph + gap; let qm = 0;
-    for (let i = start; i < end; i++) if (S.qs[i] != null) qm = Math.max(qm, Math.abs(S.qs[i]));
-    qm = qm || 1;
-    const qY = v => qt + ph / 2 - v / qm * (ph / 2 - 6);
-    ctx.strokeStyle = "#1e2329"; ctx.strokeRect(.5, qt + .5, pw - 1, ph - 1);
-    dash(qY(0), "#848e9c", 0);
-    for (let i = start; i < end; i++){
-      const v = S.qs[i]; if (v == null) continue;
-      ctx.fillStyle = v >= 0 ? "rgba(14,203,129,.55)" : "rgba(246,70,93,.55)";
-      ctx.fillRect(X(i) - cw * .35, Math.min(qY(v), qY(0)), cw * .7, Math.max(1, Math.abs(qY(v) - qY(0))));
-    }
-    line(S.qs, qY, "#5b8def");
-    const lq = S.qs[end-1]; if (lq != null) tag(qY(lq), f(lq, d), lq >= 0 ? "#0ecb81" : "#f6465d");
-    ctx.fillStyle = "#848e9c"; ctx.fillText("QStick " + Q, 6, qt + 9);
-
-    // time axis
-    ctx.textAlign = "center"; const ev = Math.max(1, Math.round(70 / cw));
-    for (let i = start; i < end; i++){
-      if ((end - 1 - i) % ev) continue; const t = new Date(c[i].t);
-      ctx.fillText(S.tf === "1d" ? t.toLocaleDateString([], {day:"2-digit", month:"short"}) : t.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", hour12:false}), X(i), H - th / 2);
+    function saveSettings() {
+      const data = {
+        symbol: document.getElementById("symbolSelect").value,
+        tf: document.getElementById("tfSelect").value,
+        lang: document.getElementById("appLang").value,
+        stPeriod: document.getElementById("stPeriod").value,
+        stMult: document.getElementById("stMult").value,
+        maLen: document.getElementById("maLen").value,
+        rsiLen: document.getElementById("rsiLen").value
+      };
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(data)); } catch (e) {}
     }
 
-    const s = S.st[end-1];
-    $("lg").innerHTML = (s ? `Supertrend <b class="${s.d === 1 ? "u" : "d"}">${s.d === 1 ? "Buy" : "Sell"}</b>` : "") +
-      (lr != null ? ` &nbsp;RSI <b>${lr.toFixed(1)}</b>${lr >= 70 ? " <b class='d'>Overbought</b>" : lr <= 30 ? " <b class='u'>Oversold</b>" : ""}` : "") +
-      (lq != null ? ` &nbsp;QStick <b class="${lq >= 0 ? "u" : "d"}">${f(lq, d)}</b>` : "");
-  }
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (d.symbol) document.getElementById("symbolSelect").value = d.symbol;
+        if (d.tf) document.getElementById("tfSelect").value = d.tf;
+        if (d.lang) document.getElementById("appLang").value = d.lang;
+        if (d.stPeriod) document.getElementById("stPeriod").value = d.stPeriod;
+        if (d.stMult) document.getElementById("stMult").value = d.stMult;
+        if (d.maLen) document.getElementById("maLen").value = d.maLen;
+        if (d.rsiLen) document.getElementById("rsiLen").value = d.rsiLen;
+      } catch (e) {}
+    }
 
-  /* ---- gestures: drag to pan, pinch to zoom ---- */
-  const pts = new Map(); let lx = 0, pd = 0;
-  const clamp = () => { S.n = Math.min(400, Math.max(15, S.n)); S.off = Math.min(Math.max(0, S.off), Math.max(0, S.c.length - 20)); };
-  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, e.clientX); lx = e.clientX; if (pts.size === 2){ const [a, b] = [...pts.values()]; pd = Math.abs(a - b); } };
-  cv.onpointermove = e => {
-    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, e.clientX);
-    if (pts.size === 2){ const [a, b] = [...pts.values()], dist = Math.abs(a - b); if (pd) S.n *= pd / Math.max(dist, 1); pd = dist; clamp(); draw(); return; }
-    const cw = (cv.clientWidth - 54) / S.n, st = Math.round((e.clientX - lx) / cw);
-    if (st){ S.off += st; lx += st * cw; clamp(); draw(); }
-  };
-  cv.onpointerup = cv.onpointercancel = e => { pts.delete(e.pointerId); pd = 0; };
-  cv.addEventListener("wheel", e => { e.preventDefault(); S.n *= e.deltaY > 0 ? 1.1 : .9; clamp(); draw(); }, { passive:false });
-  new ResizeObserver(draw).observe(cv);
+    function onLanguageChange() {
+      const isMl = document.getElementById("appLang").value === "ml";
+      document.getElementById("chartTitle").innerText = isMl ? "TradingView ലൈവ് ചാർട്ട്" : "TradingView Live Chart";
+      document.getElementById("panelTitle").innerText = isMl ? "ഇൻഡിക്കേറ്റർ സെറ്റിംഗ്സ്" : "Indicator Settings";
+      document.getElementById("applyBtn").innerText = isMl ? "ചാർട്ടിൽ അപ്ലൈ ചെയ്യുക" : "Apply to Chart";
+      saveSettings();
+      mountTradingView();
+    }
 
-  load();
-})();
-</script>
+    function mountTradingView() {
+      const container = document.getElementById("tv_chart_container");
+      if (!container || typeof TradingView === "undefined" || !TradingView.widget) return;
+
+      const symbol = document.getElementById("symbolSelect").value || "NSE:NIFTY";
+      const tf = document.getElementById("tfSelect").value || "5";
+      const lang = document.getElementById("appLang").value || "en";
+      const maLen = parseInt(document.getElementById("maLen").value || "20", 10);
+      const rsiLen = parseInt(document.getElementById("rsiLen").value || "14", 10);
+
+      document.getElementById("activeSymLabel").innerText = `${symbol} • ${tf === "D" ? "1D" : tf + "m"}`;
+      container.innerHTML = "";
+
+      new TradingView.widget({
+        container_id: "tv_chart_container",
+        autosize: true,
+        symbol: symbol,
+        interval: tf,
+        timezone: "Asia/Kolkata",
+        theme: "dark",
+        style: "1",
+        locale: lang,
+        toolbar_bg: "#131823",
+        enable_publishing: false,
+        allow_symbol_change: true,
+        hide_side_toolbar: false,
+        studies: [
+          { id: "MASimple@tv-basicstudies", inputs: { length: maLen } },
+          { id: "RSI@tv-basicstudies", inputs: { length: rsiLen } }
+        ]
+      });
+    }
+
+    loadSettings();
+    mountTradingView();
+  </script>
 </body>
 </html>
