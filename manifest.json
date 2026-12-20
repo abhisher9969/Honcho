@@ -1,23 +1,25 @@
 {
   "name": "HONCHO",
   "short_name": "ഹോഞ്ചോ",
-  "description": "HONCHO — Binance BTC & ETH RSI and Price Alert App",
+  "description": "HONCHO real-time SuperTrend chart with CALL/PUT signals, daily counters, and calling bell alerts.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b1120",
-  "theme_color": "#1d4ed8",
+  "background_color": "#0b0e11",
+  "theme_color": "#0b0e11",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/5968/5968260.png",
+      "src": "./105486.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/5968/5968260.png",
+      "src": "./105486.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
