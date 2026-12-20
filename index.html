@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b0e11">
-<title>Supertrend Chart</title>
+<title>Trading App</title>
 <style>
   :root{
     --bg:#0b0e11; --panel:#161a1e; --line:#2b3139; --text:#eaecef; --mute:#848e9c;
@@ -15,6 +15,17 @@
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
   body{display:flex;flex-direction:column;
     padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+  .hidden{display:none!important}
+
+  /* tab bar */
+  .tabs{display:flex;background:var(--panel);border-bottom:1px solid var(--line)}
+  .tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);
+    font-size:14px;font-weight:600;padding:11px 8px}
+  .tabs button.on{color:var(--gold);border-bottom-color:var(--gold)}
+
+  #tv{flex:1;min-height:0}
+  #own{flex:1;min-height:0;display:flex;flex-direction:column}
+
   header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 6px;gap:8px}
   select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;
     font-size:16px;font-weight:600;padding:6px 8px}
@@ -42,34 +53,45 @@
 </head>
 <body>
 
-<header>
-  <select id="sym" aria-label="Pair">
-    <option value="ETHUSDT">ETH/USDT</option>
-    <option value="BTCUSDT">BTC/USDT</option>
-    <option value="BNBUSDT">BNB/USDT</option>
-    <option value="SOLUSDT">SOL/USDT</option>
-    <option value="XRPUSDT">XRP/USDT</option>
-  </select>
-  <div class="price"><b id="last">--</b><small id="chg">--</small></div>
-</header>
-
-<nav id="tf"></nav>
-<div class="legend" id="legend"></div>
-
-<div id="wrap">
-  <canvas id="cv"></canvas>
-  <div id="msg">Loading…</div>
+<div class="tabs">
+  <button data-tab="tv" class="on">TradingView</button>
+  <button data-tab="own">QStick Chart</button>
 </div>
 
-<footer>
-  <label>ATR <input id="per" type="number" min="1" max="50" value="10" inputmode="numeric"></label>
-  <label>Factor <input id="mul" type="number" min="0.5" max="10" step="0.5" value="3" inputmode="decimal"></label>
-  <label>RSI <input id="rp" type="number" min="2" max="50" value="14" inputmode="numeric"></label>
-  <label>OB <input id="ob" type="number" min="50" max="99" value="70" inputmode="numeric"></label>
-  <label>OS <input id="os" type="number" min="1" max="50" value="30" inputmode="numeric"></label>
-  <label>QStick <input id="qp" type="number" min="1" max="50" value="8" inputmode="numeric"></label>
-  <span class="sig" id="sig"></span>
-</footer>
+<!-- TAB 1: TradingView full interface (loaded on first open) -->
+<section id="tv"></section>
+
+<!-- TAB 2: own chart with Supertrend, RSI, QStick -->
+<section id="own" class="hidden">
+  <header>
+    <select id="sym" aria-label="Pair">
+      <option value="ETHUSDT">ETH/USDT</option>
+      <option value="BTCUSDT">BTC/USDT</option>
+      <option value="BNBUSDT">BNB/USDT</option>
+      <option value="SOLUSDT">SOL/USDT</option>
+      <option value="XRPUSDT">XRP/USDT</option>
+    </select>
+    <div class="price"><b id="last">--</b><small id="chg">--</small></div>
+  </header>
+
+  <nav id="tf"></nav>
+  <div class="legend" id="legend"></div>
+
+  <div id="wrap">
+    <canvas id="cv"></canvas>
+    <div id="msg">Loading…</div>
+  </div>
+
+  <footer>
+    <label>ATR <input id="per" type="number" min="1" max="50" value="10" inputmode="numeric"></label>
+    <label>Factor <input id="mul" type="number" min="0.5" max="10" step="0.5" value="3" inputmode="decimal"></label>
+    <label>RSI <input id="rp" type="number" min="2" max="50" value="14" inputmode="numeric"></label>
+    <label>OB <input id="ob" type="number" min="50" max="99" value="70" inputmode="numeric"></label>
+    <label>OS <input id="os" type="number" min="1" max="50" value="30" inputmode="numeric"></label>
+    <label>QStick <input id="qp" type="number" min="1" max="50" value="8" inputmode="numeric"></label>
+    <span class="sig" id="sig"></span>
+  </footer>
+</section>
 
 <script>
 (() => {
@@ -80,6 +102,47 @@
   const $ = id => document.getElementById(id);
   const cv = $("cv"), ctx = cv.getContext("2d");
   const state = { sym:"ETHUSDT", tf:"15m", c:[], st:[], rsi:[], qs:[], count:90, off:0, cross:null, ws:null, token:0 };
+
+  /* ================= TABS ================= */
+  let tvDone = false, ownStarted = false;
+
+  function mountTV(){
+    if (tvDone) return; tvDone = true;
+    const host = $("tv");
+    host.innerHTML =
+      '<div class="tradingview-widget-container" style="height:100%;width:100%">' +
+      '<div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div>';
+    const s = document.createElement("script");
+    s.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+    s.async = true;
+    s.innerHTML = JSON.stringify({
+      autosize: true,
+      symbol: "BINANCE:ETHUSDT",
+      interval: "15",
+      timezone: "Asia/Kolkata",
+      theme: "dark",
+      style: "1",
+      locale: "en",
+      allow_symbol_change: true,
+      hide_side_toolbar: false,
+      withdateranges: true,
+      save_image: true,
+      studies: ["STD;Supertrend", "STD;RSI"],
+      support_host: "https://www.tradingview.com"
+    });
+    host.firstChild.appendChild(s);
+  }
+
+  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+    const t = b.dataset.tab;
+    document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+    $("tv").classList.toggle("hidden", t !== "tv");
+    $("own").classList.toggle("hidden", t !== "own");
+    if (t === "tv") mountTV();
+    else { if (!ownStarted){ ownStarted = true; load(); } draw(); }
+  });
+
+  /* ================= OWN CHART ================= */
 
   /* ---------- timeframe buttons ---------- */
   TF.forEach(t => {
@@ -116,7 +179,7 @@
     }
     state.st = st;
 
-    // RSI (Wilder), period from input
+    // RSI (Wilder)
     const R = Math.max(2, +$("rp").value || 14), rsi = new Array(n).fill(null);
     let g = 0, l = 0;
     for (let i = 1; i < n; i++){
@@ -311,7 +374,6 @@
     ctx.strokeStyle = "#1e2329"; ctx.lineWidth = 1;
     ctx.strokeRect(0.5, rt + 0.5, plotW - 1, rsiH - 1);
 
-    // RSI levels: overbought / midline / oversold, with shaded zones
     const OB = +$("ob").value || 70, OS = +$("os").value || 30;
     ctx.fillStyle = "rgba(246,70,93,.10)"; ctx.fillRect(0, rY(100), plotW, rY(OB) - rY(100));
     ctx.fillStyle = "rgba(14,203,129,.10)"; ctx.fillRect(0, rY(OS), plotW, rY(0) - rY(OS));
@@ -330,19 +392,16 @@
     }
     ctx.stroke();
 
-    // live RSI value badge
     const lr = state.rsi[end-1];
     if (lr != null){
       ctx.fillStyle = lr >= OB ? "#f6465d" : lr <= OS ? "#0ecb81" : "#f0b90b";
       ctx.fillRect(plotW, rY(lr) - 8, axisW, 16);
       ctx.fillStyle = "#0b0e11"; ctx.fillText(lr.toFixed(1), plotW + 4, rY(lr));
     }
-
-    // pane title for RSI
     ctx.textAlign = "left"; ctx.fillStyle = "#848e9c";
     ctx.fillText("RSI " + (+$("rp").value || 14), 6, rt + 9);
 
-    // QStick pane (separate area below RSI)
+    // QStick pane
     const qt = rt + rsiH + gap;
     ctx.strokeStyle = "#1e2329"; ctx.lineWidth = 1;
     ctx.strokeRect(0.5, qt + 0.5, plotW - 1, rsiH - 1);
@@ -388,7 +447,7 @@
 
     // crosshair
     if (state.cross != null && state.cross >= start && state.cross < end){
-      const x = X(state.cross), k = c[state.cross];
+      const x = X(state.cross);
       ctx.setLineDash([4,4]); ctx.strokeStyle = "#848e9c"; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,body); ctx.stroke(); ctx.setLineDash([]);
       legend(state.cross);
@@ -436,7 +495,8 @@
   cv.addEventListener("wheel", e => { e.preventDefault(); state.count *= e.deltaY > 0 ? 1.1 : 0.9; clamp(); draw(); }, { passive:false });
 
   new ResizeObserver(draw).observe($("wrap"));
-  load();
+
+  mountTV();   // tab 1 opens first
 })();
 </script>
 </body>
