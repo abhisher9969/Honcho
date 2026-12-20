@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HONCHO — NSE TradingView & Indicators</title>
+  <title>HONCHO — 5-Chart TradingView & Order Block Suite</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./105486.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./105486.png" />
@@ -32,332 +32,544 @@
       background: var(--bg-app);
       color: var(--text-primary);
       margin: 0;
-      padding: 10px;
+      padding: 8px;
     }
 
-    .top-header {
+    .topbar {
       background: var(--bg-surface);
       border: 1px solid var(--line-subtle);
       border-radius: 8px;
-      padding: 10px 12px;
+      padding: 8px 10px;
       margin-bottom: 8px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    .brand-left {
+    .group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
     .brand-icon {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 6px;
       object-fit: cover;
       border: 1px solid var(--line-strong);
     }
 
-    .honcho-mark {
+    .mark {
       background: var(--blue);
       color: #fff;
       font-weight: 800;
-      font-size: 14px;
-      padding: 4px 9px;
+      font-size: 13px;
+      padding: 4px 8px;
       border-radius: 5px;
-      letter-spacing: 0.6px;
     }
 
-    .layout {
-      display: grid;
-      grid-template-columns: 1fr 310px;
-      gap: 8px;
-      align-items: start;
+    select, input, button {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12px;
     }
 
-    @media (max-width: 960px) {
-      .layout { grid-template-columns: 1fr; }
+    button {
+      background: var(--blue);
+      color: #fff;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
     }
 
-    .card {
+    .btn-ghost {
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-strong);
+      color: var(--text-primary);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 8px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-elevated);
+      color: var(--amber);
+      border-color: var(--blue);
+    }
+
+    .controls-bar {
       background: var(--bg-surface);
       border: 1px solid var(--line-subtle);
       border-radius: 8px;
-      padding: 10px 12px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      gap: 8px;
     }
 
-    .card-title {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
+    .controls-bar label {
+      display: block;
+      font-size: 10px;
       color: var(--text-secondary);
-      margin-bottom: 8px;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .chart-card.main-span {
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 900px) {
+      .grid-5 { grid-template-columns: 1fr; }
+    }
+
+    .chart-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chart-card.hidden { display: none; }
+
+    .chart-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
     }
 
-    #tv_chart_container {
+    .tv-box {
       width: 100%;
-      height: 580px;
+      height: 360px;
       border-radius: 6px;
       overflow: hidden;
       border: 1px solid var(--line-subtle);
       background: var(--bg-input);
     }
 
-    .two-col {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
+    .chart-card.main-span .tv-box { height: 420px; }
 
-    label {
-      display: block;
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-bottom: 4px;
-      text-transform: uppercase;
-    }
-
-    input, select, button, a.btn-link {
+    canvas {
       width: 100%;
-      padding: 7px 9px;
+      height: 290px;
+      display: block;
       border-radius: 6px;
-      border: 1px solid var(--line-strong);
-      font-size: 13px;
-      text-decoration: none;
-      display: inline-block;
-      text-align: center;
-    }
-
-    input, select {
+      border: 1px solid var(--line-subtle);
       background: var(--bg-input);
-      color: var(--text-primary);
-      text-align: left;
     }
 
-    button, a.btn-link {
-      background: var(--blue);
-      color: #fff;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-      margin-top: 6px;
-    }
-
-    button:hover, a.btn-link:hover { background: #2563eb; }
-
-    .btn-sm {
-      width: auto;
-      margin: 0;
-      padding: 5px 9px;
-      font-size: 11px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--line-strong);
-      color: var(--text-primary);
-    }
-
-    .btn-secondary {
-      background: var(--bg-elevated);
-      border: 1px solid var(--line-strong);
-      color: var(--text-primary);
-    }
-
-    .note {
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-top: 8px;
-      line-height: 1.45;
-    }
-
-    .badge-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 8px 0 10px;
-    }
-
-    .badge {
-      background: var(--bg-input);
-      border: 1px solid var(--line-strong);
-      border-radius: 5px;
-      padding: 4px 8px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
+    .up { color: var(--bull); }
+    .down { color: var(--bear); }
+    .amber { color: var(--amber); }
   </style>
 </head>
 <body>
 
-  <div class="top-header">
-    <div class="brand-left">
-      <img src="./105486.png" alt="HONCHO Icon" class="brand-icon" />
-      <span class="honcho-mark">HONCHO</span>
-      <select id="symbolSelect" class="btn-sm" onchange="mountTradingView()">
-        <option value="NSE:NIFTY" selected>NSE:NIFTY</option>
-        <option value="NSE:BANKNIFTY">NSE:BANKNIFTY</option>
-        <option value="NSE:CNXFINANCE">NSE:FINNIFTY</option>
-        <option value="BINANCE:ETHUSDT">ETHUSDT</option>
+  <div class="topbar">
+    <div class="group">
+      <img src="./105486.png" alt="HONCHO" class="brand-icon" />
+      <span class="mark">HONCHO</span>
+      <select id="mainSymbol" onchange="applyAll()">
+        <option value="BINANCE:ETHUSDT" selected>Ethereum (ETH/USDT)</option>
+        <option value="TVC:GOLD">Gold (XAU/USD)</option>
+        <option value="BINANCE:BTCUSDT">Bitcoin (BTC/USDT)</option>
       </select>
-      <select id="tfSelect" class="btn-sm" onchange="mountTradingView()">
+      <select id="mainTf" onchange="applyAll()">
         <option value="1">1m</option>
         <option value="5" selected>5m</option>
         <option value="15">15m</option>
         <option value="60">1h</option>
-        <option value="D">1D</option>
-      </select>
-      <select id="appLang" class="btn-sm" onchange="onLanguageChange()">
-        <option value="en" selected>EN</option>
-        <option value="ml">ML</option>
+        <option value="240">4h</option>
       </select>
     </div>
 
-    <div class="brand-left">
-      <a class="btn-sm" style="text-decoration:none;" href="https://www.nseindia.com/option-chain" target="_blank" rel="noopener noreferrer">
-        NSE Option Chain ↗
-      </a>
+    <div class="group">
+      <button class="btn-ghost" id="viewModeBtn" onclick="toggleViewMode()">Mode: 5-Chart Grid</button>
+      <button onclick="applyAll()">Sync & Apply</button>
     </div>
   </div>
 
-  <div class="layout">
-    <div class="card">
-      <div class="card-title">
-        <span id="chartTitle">TradingView Live Chart</span>
-        <span id="activeSymLabel" style="color:var(--amber);">NSE:NIFTY • 5m</span>
+  <!-- 5 Tabs (used in Tabs mode or quick jump) -->
+  <div class="tabs" id="tabBar">
+    <button class="tab-btn active" data-target="all" onclick="selectTab('all')">All 5</button>
+    <button class="tab-btn" data-target="card-main" onclick="selectTab('card-main')">1. Main (ETH/XAU/BTC)</button>
+    <button class="tab-btn" data-target="card-stoch" onclick="selectTab('card-stoch')">2. Stochastic</button>
+    <button class="tab-btn" data-target="card-rsi" onclick="selectTab('card-rsi')">3. RSI</button>
+    <button class="tab-btn" data-target="card-stqs" onclick="selectTab('card-stqs')">4. SuperTrend + QStick + OB</button>
+    <button class="tab-btn" data-target="card-vol" onclick="selectTab('card-vol')">5. Volume Spike & OB</button>
+  </div>
+
+  <!-- Adjustable Lengths -->
+  <div class="controls-bar">
+    <div>
+      <label for="stAtr">ST ATR Len</label>
+      <input type="number" id="stAtr" value="10" min="1" max="100" />
+    </div>
+    <div>
+      <label for="stFactor">ST Factor</label>
+      <input type="number" id="stFactor" value="3" min="0.5" max="10" step="0.5" />
+    </div>
+    <div>
+      <label for="rsiLen">RSI Len</label>
+      <input type="number" id="rsiLen" value="14" min="2" max="100" />
+    </div>
+    <div>
+      <label for="stochK">Stoch K Len</label>
+      <input type="number" id="stochK" value="14" min="2" max="100" />
+    </div>
+    <div>
+      <label for="qsLen">QStick Len</label>
+      <input type="number" id="qsLen" value="8" min="1" max="100" />
+    </div>
+    <div>
+      <label for="volMult">Vol Spike (x)</label>
+      <input type="number" id="volMult" value="2.0" min="1.1" max="10" step="0.1" />
+    </div>
+    <div>
+      <label for="obLook">OB Lookback</label>
+      <input type="number" id="obLook" value="20" min="5" max="100" />
+    </div>
+  </div>
+
+  <div class="grid-5" id="chartsGrid">
+    <!-- 1. Main Chart -->
+    <div class="chart-card main-span" id="card-main">
+      <div class="chart-head">
+        <span id="mainTitle">1. Main Chart — Ethereum (ETH/USDT)</span>
+        <span class="amber" id="mainStatus">5m</span>
       </div>
-      <div id="tv_chart_container"></div>
+      <div class="tv-box" id="tv_main"></div>
     </div>
 
-    <div class="card">
-      <div class="card-title">
-        <span id="panelTitle">Indicator Settings</span>
+    <!-- 2. Stochastic Chart -->
+    <div class="chart-card" id="card-stoch">
+      <div class="chart-head">
+        <span>2. Stochastic Oscillator</span>
+        <span id="stochBadge">K:14</span>
       </div>
+      <div class="tv-box" id="tv_stoch"></div>
+    </div>
 
-      <div class="badge-list">
-        <span class="badge">Supertrend</span>
-        <span class="badge">EMA (MA)</span>
-        <span class="badge">RSI</span>
-        <span class="badge">QStick (Pine)</span>
+    <!-- 3. RSI Chart -->
+    <div class="chart-card" id="card-rsi">
+      <div class="chart-head">
+        <span>3. RSI</span>
+        <span id="rsiBadge">Len:14</span>
       </div>
+      <div class="tv-box" id="tv_rsi"></div>
+    </div>
 
-      <div class="two-col">
-        <div>
-          <label for="stPeriod">ST ATR Length</label>
-          <input type="number" id="stPeriod" value="10" min="1" max="50" />
-        </div>
-        <div>
-          <label for="stMult">ST Factor</label>
-          <input type="number" id="stMult" value="3" min="0.5" max="10" step="0.5" />
-        </div>
+    <!-- 4. SuperTrend + QStick + Volume Spike + Order Block -->
+    <div class="chart-card" id="card-stqs">
+      <div class="chart-head">
+        <span>4. SuperTrend + QStick + Order Block</span>
+        <span id="stqsBadge" class="up">-</span>
       </div>
+      <canvas id="cv_stqs"></canvas>
+    </div>
 
-      <div class="two-col">
-        <div>
-          <label for="maLen">EMA Length</label>
-          <input type="number" id="maLen" value="20" min="2" max="200" />
-        </div>
-        <div>
-          <label for="rsiLen">RSI Length</label>
-          <input type="number" id="rsiLen" value="14" min="2" max="50" />
-        </div>
+    <!-- 5. Volume Spike & Order Block Zones -->
+    <div class="chart-card" id="card-vol">
+      <div class="chart-head">
+        <span>5. Volume Spike & OB Zones</span>
+        <span id="volBadge">-</span>
       </div>
-
-      <button id="applyBtn" onclick="saveSettings(); mountTradingView();">Apply to Chart</button>
-      <a class="btn-link btn-secondary" href="https://www.nseindia.com/option-chain" target="_blank" rel="noopener noreferrer">
-        Open Live NSE Option Chain
-      </a>
-
-      <div class="note" id="infoNote">
-        Built-in TradingView studies load <b>Supertrend</b>, <b>Moving Average (EMA)</b>, and <b>RSI</b>. For <b>QStick</b> directly on the TradingView chart, paste the combined Pine Script from our previous step into TradingView's Pine Editor.
-      </div>
+      <canvas id="cv_vol"></canvas>
     </div>
   </div>
 
   <script src="https://s3.tradingview.com/tv.js"></script>
   <script>
-    const SETTINGS_KEY = "honcho_nse_tv_settings_v1";
+    const FEED_HOSTS = ["https://data-api.binance.vision", "https://api.binance.com"];
+    let tabsMode = false;
+    let lastCandles = [];
 
-    function saveSettings() {
-      const data = {
-        symbol: document.getElementById("symbolSelect").value,
-        tf: document.getElementById("tfSelect").value,
-        lang: document.getElementById("appLang").value,
-        stPeriod: document.getElementById("stPeriod").value,
-        stMult: document.getElementById("stMult").value,
-        maLen: document.getElementById("maLen").value,
-        rsiLen: document.getElementById("rsiLen").value
-      };
-      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(data)); } catch (e) {}
+    function toggleViewMode() {
+      tabsMode = !tabsMode;
+      document.getElementById("viewModeBtn").innerText = tabsMode ? "Mode: 5 Tabs" : "Mode: 5-Chart Grid";
+      selectTab(tabsMode ? "card-main" : "all");
     }
 
-    function loadSettings() {
-      try {
-        const raw = localStorage.getItem(SETTINGS_KEY);
-        if (!raw) return;
-        const d = JSON.parse(raw);
-        if (d.symbol) document.getElementById("symbolSelect").value = d.symbol;
-        if (d.tf) document.getElementById("tfSelect").value = d.tf;
-        if (d.lang) document.getElementById("appLang").value = d.lang;
-        if (d.stPeriod) document.getElementById("stPeriod").value = d.stPeriod;
-        if (d.stMult) document.getElementById("stMult").value = d.stMult;
-        if (d.maLen) document.getElementById("maLen").value = d.maLen;
-        if (d.rsiLen) document.getElementById("rsiLen").value = d.rsiLen;
-      } catch (e) {}
+    function selectTab(target) {
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.target === target);
+      });
+      document.querySelectorAll(".chart-card").forEach(card => {
+        if (target === "all" && !tabsMode) card.classList.remove("hidden");
+        else card.classList.toggle("hidden", card.id !== target);
+      });
+      if (lastCandles.length) renderCanvasCharts(lastCandles);
     }
 
-    function onLanguageChange() {
-      const isMl = document.getElementById("appLang").value === "ml";
-      document.getElementById("chartTitle").innerText = isMl ? "TradingView ലൈവ് ചാർട്ട്" : "TradingView Live Chart";
-      document.getElementById("panelTitle").innerText = isMl ? "ഇൻഡിക്കേറ്റർ സെറ്റിംഗ്സ്" : "Indicator Settings";
-      document.getElementById("applyBtn").innerText = isMl ? "ചാർട്ടിൽ അപ്ലൈ ചെയ്യുക" : "Apply to Chart";
-      saveSettings();
-      mountTradingView();
-    }
-
-    function mountTradingView() {
-      const container = document.getElementById("tv_chart_container");
-      if (!container || typeof TradingView === "undefined" || !TradingView.widget) return;
-
-      const symbol = document.getElementById("symbolSelect").value || "NSE:NIFTY";
-      const tf = document.getElementById("tfSelect").value || "5";
-      const lang = document.getElementById("appLang").value || "en";
-      const maLen = parseInt(document.getElementById("maLen").value || "20", 10);
-      const rsiLen = parseInt(document.getElementById("rsiLen").value || "14", 10);
-
-      document.getElementById("activeSymLabel").innerText = `${symbol} • ${tf === "D" ? "1D" : tf + "m"}`;
-      container.innerHTML = "";
-
+    function mountTv(containerId, symbol, interval, studies) {
+      const el = document.getElementById(containerId);
+      if (!el || typeof TradingView === "undefined" || !TradingView.widget) return;
+      el.innerHTML = "";
       new TradingView.widget({
-        container_id: "tv_chart_container",
+        container_id: containerId,
         autosize: true,
-        symbol: symbol,
-        interval: tf,
+        symbol,
+        interval,
         timezone: "Asia/Kolkata",
         theme: "dark",
         style: "1",
-        locale: lang,
-        toolbar_bg: "#131823",
+        locale: "en",
         enable_publishing: false,
-        allow_symbol_change: true,
-        hide_side_toolbar: false,
-        studies: [
-          { id: "MASimple@tv-basicstudies", inputs: { length: maLen } },
-          { id: "RSI@tv-basicstudies", inputs: { length: rsiLen } }
-        ]
+        allow_symbol_change: false,
+        hide_side_toolbar: true,
+        studies
       });
     }
 
-    loadSettings();
-    mountTradingView();
+    function getBinanceSymbol(tvSym) {
+      if (tvSym.includes("BTC")) return "BTCUSDT";
+      return "ETHUSDT"; // XAUUSD falls back to ETHUSDT for public klines OHLC/OB overlay
+    }
+
+    async function fetchOhlc(symbol, intervalMin, limit = 180) {
+      const mapTf = { "1": "1m", "5": "5m", "15": "15m", "60": "1h", "240": "4h" };
+      const tf = mapTf[intervalMin] || "5m";
+      for (const host of FEED_HOSTS) {
+        try {
+          const res = await fetch(`${host}/api/v3/klines?symbol=${symbol}&interval=${tf}&limit=${limit}`);
+          if (!res.ok) continue;
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows.length) {
+            return rows.map(r => ({
+              t: Number(r[0]),
+              o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[5]
+            }));
+          }
+        } catch {}
+      }
+      return null;
+    }
+
+    function calcSuperTrend(candles, atrLen, factor) {
+      const n = candles.length;
+      const out = new Array(n).fill(null);
+      let atr = 0, upper = 0, lower = 0, dir = 1;
+      for (let i = 0; i < n; i++) {
+        const k = candles[i];
+        const pc = i ? candles[i - 1].c : k.c;
+        const tr = Math.max(k.h - k.l, Math.abs(k.h - pc), Math.abs(k.l - pc));
+        atr = i < atrLen ? (atr * i + tr) / (i + 1) : (atr * (atrLen - 1) + tr) / atrLen;
+        const mid = (k.h + k.l) / 2;
+        const bu = mid + factor * atr;
+        const bl = mid - factor * atr;
+        if (i === 0) { upper = bu; lower = bl; }
+        else {
+          upper = (bu < upper || pc > upper) ? bu : upper;
+          lower = (bl > lower || pc < lower) ? bl : lower;
+          if (dir === 1 && k.c < lower) dir = -1;
+          else if (dir === -1 && k.c > upper) dir = 1;
+        }
+        if (i >= atrLen) out[i] = { v: dir === 1 ? lower : upper, d: dir };
+      }
+      return out;
+    }
+
+    function calcQStick(candles, len) {
+      const out = new Array(candles.length).fill(null);
+      let sum = 0;
+      for (let i = 0; i < candles.length; i++) {
+        sum += candles[i].c - candles[i].o;
+        if (i >= len) sum -= candles[i - len].c - candles[i - len].o;
+        if (i >= len - 1) out[i] = sum / len;
+      }
+      return out;
+    }
+
+    function detectOrderBlocks(candles, lookback) {
+      const blocks = [];
+      for (let i = 2; i < candles.length - 1; i++) {
+        const prev = candles[i - 1], curr = candles[i], next = candles[i + 1];
+        if (prev.c < prev.o && next.c > next.o && next.h > curr.h) {
+          blocks.push({ type: "BULL_OB", low: prev.l, high: prev.h, idx: i });
+        } else if (prev.c > prev.o && next.c < next.o && next.l < curr.l) {
+          blocks.push({ type: "BEAR_OB", low: prev.l, high: prev.h, idx: i });
+        }
+      }
+      return blocks.slice(-Math.max(2, Math.min(8, Math.floor(lookback / 4))));
+    }
+
+    function drawStQsCanvas(candles) {
+      const cv = document.getElementById("cv_stqs");
+      if (!cv || cv.offsetParent === null) return;
+      const view = candles.slice(-70);
+      const atrLen = +document.getElementById("stAtr").value || 10;
+      const factor = +document.getElementById("stFactor").value || 3;
+      const qsLen = +document.getElementById("qsLen").value || 8;
+      const volMult = +document.getElementById("volMult").value || 2;
+      const obLook = +document.getElementById("obLook").value || 20;
+
+      const st = calcSuperTrend(candles, atrLen, factor).slice(-70);
+      const qs = calcQStick(candles, qsLen).slice(-70);
+      const obs = detectOrderBlocks(candles, obLook);
+
+      const dpr = window.devicePixelRatio || 1;
+      const w = cv.clientWidth || 500, h = cv.clientHeight || 290;
+      cv.width = w * dpr; cv.height = h * dpr;
+      const ctx = cv.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const priceH = h * 0.68, qsTop = priceH + 10, qsH = h - qsTop - 16;
+      const vals = view.flatMap(k => [k.h, k.l]);
+      const minP = Math.min(...vals), maxP = Math.max(...vals) || minP + 1;
+      const X = i => 8 + (i / Math.max(1, view.length - 1)) * (w - 16);
+      const Y = p => 8 + (1 - (p - minP) / (maxP - minP)) * (priceH - 16);
+
+      // Order Blocks
+      obs.forEach(ob => {
+        const y1 = Y(ob.high), y2 = Y(ob.low);
+        ctx.fillStyle = ob.type === "BULL_OB" ? "rgba(34,197,94,0.14)" : "rgba(239,68,68,0.14)";
+        ctx.fillRect(8, Math.min(y1, y2), w - 16, Math.max(4, Math.abs(y2 - y1)));
+      });
+
+      // Price + SuperTrend + Volume Spike dots
+      const avgV = view.reduce((a, b) => a + b.v, 0) / view.length || 1;
+      view.forEach((k, i) => {
+        const x = X(i);
+        const col = k.c >= k.o ? "#22c55e" : "#ef4444";
+        ctx.strokeStyle = col;
+        ctx.beginPath(); ctx.moveTo(x, Y(k.h)); ctx.lineTo(x, Y(k.l)); ctx.stroke();
+        ctx.fillStyle = col;
+        ctx.fillRect(x - 2, Y(Math.max(k.o, k.c)), 4, Math.max(2, Math.abs(Y(k.c) - Y(k.o))));
+
+        if (k.v >= avgV * volMult) {
+          ctx.fillStyle = "#f59e0b";
+          ctx.beginPath(); ctx.arc(x, Y(k.h) - 6, 3.5, 0, Math.PI * 2); ctx.fill();
+        }
+        if (i > 0 && st[i] && st[i - 1]) {
+          ctx.strokeStyle = st[i].d === 1 ? "#22c55e" : "#ef4444";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(X(i - 1), Y(st[i - 1].v)); ctx.lineTo(x, Y(st[i].v)); ctx.stroke();
+          ctx.lineWidth = 1;
+        }
+      });
+
+      // QStick pane
+      const qMax = Math.max(0.0001, ...qs.map(v => Math.abs(v || 0)));
+      qs.forEach((q, i) => {
+        if (q == null) return;
+        const x = X(i), y0 = qsTop + qsH / 2, y = y0 - (q / qMax) * (qsH / 2 - 2);
+        ctx.fillStyle = q >= 0 ? "rgba(34,197,94,0.65)" : "rgba(239,68,68,0.65)";
+        ctx.fillRect(x - 2, Math.min(y, y0), 4, Math.max(1, Math.abs(y - y0)));
+      });
+
+      const lastSt = st[st.length - 1];
+      const badge = document.getElementById("stqsBadge");
+      if (lastSt) {
+        badge.innerText = lastSt.d === 1 ? "BULLISH ST" : "BEARISH ST";
+        badge.className = lastSt.d === 1 ? "up" : "down";
+      }
+    }
+
+    function drawVolObCanvas(candles) {
+      const cv = document.getElementById("cv_vol");
+      if (!cv || cv.offsetParent === null) return;
+      const view = candles.slice(-70);
+      const volMult = +document.getElementById("volMult").value || 2;
+      const obLook = +document.getElementById("obLook").value || 20;
+      const obs = detectOrderBlocks(candles, obLook);
+
+      const dpr = window.devicePixelRatio || 1;
+      const w = cv.clientWidth || 500, h = cv.clientHeight || 290;
+      cv.width = w * dpr; cv.height = h * dpr;
+      const ctx = cv.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const avgV = view.reduce((a, b) => a + b.v, 0) / view.length || 1;
+      const maxV = Math.max(...view.map(k => k.v), 1);
+      let spikes = 0;
+
+      view.forEach((k, i) => {
+        const x = 8 + (i / Math.max(1, view.length - 1)) * (w - 16);
+        const bh = (k.v / maxV) * (h - 36);
+        const isSpike = k.v >= avgV * volMult;
+        if (isSpike) spikes++;
+        ctx.fillStyle = isSpike ? "#f59e0b" : (k.c >= k.o ? "rgba(34,197,94,0.45)" : "rgba(239,68,68,0.45)");
+        ctx.fillRect(x - 3, h - 18 - bh, 6, bh);
+      });
+
+      document.getElementById("volBadge").innerText = `Spikes: ${spikes} | OBs: ${obs.length}`;
+    }
+
+    function renderCanvasCharts(candles) {
+      drawStQsCanvas(candles);
+      drawVolObCanvas(candles);
+    }
+
+    async function applyAll() {
+      const sym = document.getElementById("mainSymbol").value;
+      const tf = document.getElementById("mainTf").value;
+      const rsiLen = +document.getElementById("rsiLen").value || 14;
+      const stochK = +document.getElementById("stochK").value || 14;
+
+      const labelMap = {
+        "BINANCE:ETHUSDT": "Ethereum (ETH/USDT)",
+        "TVC:GOLD": "Gold (XAU/USD)",
+        "BINANCE:BTCUSDT": "Bitcoin (BTC/USDT)"
+      };
+      document.getElementById("mainTitle").innerText = `1. Main Chart — ${labelMap[sym] || sym}`;
+      document.getElementById("mainStatus").innerText = `${tf}m`;
+      document.getElementById("stochBadge").innerText = `K:${stochK}`;
+      document.getElementById("rsiBadge").innerText = `Len:${rsiLen}`;
+
+      mountTv("tv_main", sym, tf, []);
+      mountTv("tv_stoch", sym, tf, [{ id: "Stochastic@tv-basicstudies", inputs: { length: stochK } }]);
+      mountTv("tv_rsi", sym, tf, [{ id: "RSI@tv-basicstudies", inputs: { length: rsiLen } }]);
+
+      const candles = await fetchOhlc(getBinanceSymbol(sym), tf, 220);
+      if (candles) {
+        lastCandles = candles;
+        renderCanvasCharts(candles);
+      }
+    }
+
+    window.addEventListener("resize", () => {
+      if (lastCandles.length) renderCanvasCharts(lastCandles);
+    });
+
+    applyAll();
+    setInterval(applyAll, 30000);
   </script>
 </body>
 </html>
