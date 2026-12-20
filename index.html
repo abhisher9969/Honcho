@@ -98,7 +98,7 @@
     .card-title {
       font-size: 12px; font-weight: 700; text-transform: uppercase;
       color: var(--text-secondary); margin-bottom: 6px;
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
 
     .tv-box {
@@ -107,13 +107,13 @@
     }
 
     canvas {
-      width: 100%; height: 320px; display: block;
+      width: 100%; height: 360px; display: block;
       border-radius: 6px; border: 1px solid var(--line-subtle); background: var(--bg-input);
     }
 
     .event-list {
       display: flex; flex-direction: column; gap: 6px;
-      max-height: 620px; overflow-y: auto;
+      max-height: 660px; overflow-y: auto;
     }
 
     .event-item {
@@ -171,14 +171,14 @@
 
       <div class="card">
         <div class="card-title">
-          <span>SuperTrend + QStick + Vol Spike + Order Blocks (Date & Time)</span>
+          <span>SuperTrend + QStick + Vol Spike + Order Blocks</span>
+          <span id="chartRangeDt" class="amber">-</span>
           <span id="chartSummary" class="blue">-</span>
         </div>
         <canvas id="cv_analysis"></canvas>
       </div>
     </div>
 
-    <!-- Side Panel: Date & Time Log -->
     <div class="card">
       <div class="card-title">
         <span>Side Panel — Date & Time Log</span>
@@ -200,6 +200,11 @@
       const hh = String(d.getHours()).padStart(2, "0");
       const mi = String(d.getMinutes()).padStart(2, "0");
       return `${dd}/${mm} ${hh}:${mi}`;
+    };
+
+    const fmtHM = (ms) => {
+      const d = new Date(ms);
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
     };
 
     function getBinanceSymbol(tvSym) {
@@ -291,44 +296,42 @@
       for (let i = 2; i < candles.length; i++) {
         const k = candles[i], prev = candles[i - 1], prev2 = candles[i - 2];
 
-        // SuperTrend flip
         if (st[i] && st[i - 1] && st[i].d !== st[i - 1].d) {
-          const type = st[i].d === 1 ? "SuperTrend BULL" : "SuperTrend BEAR";
-          events.push({ type, cls: st[i].d === 1 ? "up" : "down", time: k.t, price: k.c, idx: i });
+          events.push({
+            type: st[i].d === 1 ? "SuperTrend BULL" : "SuperTrend BEAR",
+            cls: st[i].d === 1 ? "up" : "down",
+            time: k.t, price: k.c
+          });
         }
 
-        // QStick zero cross
         if (qs[i] != null && qs[i - 1] != null) {
-          if (qs[i - 1] <= 0 && qs[i] > 0) events.push({ type: "QStick +Cross", cls: "up", time: k.t, price: k.c, idx: i });
-          if (qs[i - 1] >= 0 && qs[i] < 0) events.push({ type: "QStick -Cross", cls: "down", time: k.t, price: k.c, idx: i });
+          if (qs[i - 1] <= 0 && qs[i] > 0) events.push({ type: "QStick +Cross", cls: "up", time: k.t, price: k.c });
+          if (qs[i - 1] >= 0 && qs[i] < 0) events.push({ type: "QStick -Cross", cls: "down", time: k.t, price: k.c });
         }
 
-        // Volume spike
         if (k.v >= avgV * volMult) {
-          events.push({ type: "Volume Spike", cls: "amber", time: k.t, price: k.c, idx: i });
+          events.push({ type: "Volume Spike", cls: "amber", time: k.t, price: k.c });
         }
 
-        // Bullish / Bearish Order Block
         if (i < candles.length - 1) {
           const next = candles[i + 1];
           if (prev2.c < prev2.o && prev.c < prev.o && next.c > next.o && next.h > prev.h) {
-            const ob = { type: "Bullish OB", cls: "up", low: prev.l, high: prev.h, time: prev.t, idx: i - 1 };
+            const ob = { type: "Bullish OB", cls: "up", low: prev.l, high: prev.h, time: prev.t };
             obs.push(ob);
-            events.push({ type: "Bullish OB", cls: "up", time: prev.t, price: prev.l, idx: i - 1 });
+            events.push({ type: "Bullish OB", cls: "up", time: prev.t, price: prev.l });
           } else if (prev2.c > prev2.o && prev.c > prev.o && next.c < next.o && next.l < prev.l) {
-            const ob = { type: "Bearish OB", cls: "down", low: prev.l, high: prev.h, time: prev.t, idx: i - 1 };
+            const ob = { type: "Bearish OB", cls: "down", low: prev.l, high: prev.h, time: prev.t };
             obs.push(ob);
-            events.push({ type: "Bearish OB", cls: "down", time: prev.t, price: prev.h, idx: i - 1 });
+            events.push({ type: "Bearish OB", cls: "down", time: prev.t, price: prev.h });
           }
         }
       }
 
-      const recentObs = obs.slice(-Math.max(2, Math.min(6, Math.floor(obLook / 4))));
+      const recentObs = obs.slice(-Math.max(2, Math.min(5, Math.floor(obLook / 5))));
       const recentEvents = events.slice(-35).reverse();
 
-      const listEl = document.getElementById("sideEventList");
       document.getElementById("eventCount").innerText = String(recentEvents.length);
-      listEl.innerHTML = recentEvents.map(ev => `
+      document.getElementById("sideEventList").innerHTML = recentEvents.map(ev => `
         <div class="event-item">
           <div class="event-top">
             <span class="${ev.cls}">${ev.type}</span>
@@ -343,21 +346,28 @@
 
     function drawChart(candles, st, qs, obs, avgV, volMult) {
       const cv = document.getElementById("cv_analysis");
-      const viewStart = Math.max(0, candles.length - 70);
+      const viewStart = Math.max(0, candles.length - 60);
       const view = candles.slice(viewStart);
       if (!view.length) return;
 
+      document.getElementById("chartRangeDt").innerText =
+        `${fmtDT(view[0].t)} → ${fmtDT(view[view.length - 1].t)}`;
+
       const dpr = window.devicePixelRatio || 1;
-      const w = cv.clientWidth || 600, h = cv.clientHeight || 320;
-      cv.width = w * dpr; cv.height = h * dpr;
+      const w = Math.max(300, cv.clientWidth || 600);
+      const h = Math.max(280, cv.clientHeight || 360);
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+
       const ctx = cv.getContext("2d");
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
-      const padL = 8, padR = 58, padT = 18, padB = 26;
-      const priceH = (h - padT - padB) * 0.74;
-      const qsTop = padT + priceH + 8;
-      const qsH = (h - padT - padB) - priceH - 8;
+      const padL = 8, padR = 62, padT = 22, padB = 30;
+      const usableH = h - padT - padB;
+      const priceH = usableH * 0.72;
+      const qsTop = padT + priceH + 10;
+      const qsH = usableH - priceH - 10;
       const plotW = w - padL - padR;
 
       const vals = view.flatMap(k => [k.h, k.l]);
@@ -365,17 +375,38 @@
       const X = i => padL + (i / Math.max(1, view.length - 1)) * plotW;
       const Y = p => padT + (1 - (p - minP) / (maxP - minP)) * (priceH - 8);
 
-      // Order Block zones + date/time labels
+      // Top strip inside canvas
+      ctx.fillStyle = "#0b0e14";
+      ctx.fillRect(0, 0, w, padT - 2);
+      ctx.fillStyle = "#f59e0b";
+      ctx.font = "bold 10px system-ui, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(`START: ${fmtDT(view[0].t)}`, padL, 13);
+      ctx.textAlign = "right";
+      ctx.fillText(`END: ${fmtDT(view[view.length - 1].t)}`, w - padR, 13);
+      ctx.textAlign = "left";
+
+      // Order Block zones + date/time
       obs.forEach(ob => {
         const y1 = Y(ob.high), y2 = Y(ob.low);
-        ctx.fillStyle = ob.type === "Bullish OB" ? "rgba(34,197,94,0.14)" : "rgba(239,68,68,0.14)";
-        ctx.fillRect(padL, Math.min(y1, y2), plotW, Math.max(6, Math.abs(y2 - y1)));
+        const top = Math.min(y1, y2), height = Math.max(8, Math.abs(y2 - y1));
+        ctx.fillStyle = ob.type === "Bullish OB" ? "rgba(34,197,94,0.16)" : "rgba(239,68,68,0.16)";
+        ctx.fillRect(padL, top, plotW, height);
         ctx.fillStyle = ob.type === "Bullish OB" ? "#22c55e" : "#ef4444";
-        ctx.font = "9.5px system-ui, sans-serif";
-        ctx.fillText(`${ob.type} (${fmtDT(ob.time)})`, padL + 4, Math.min(y1, y2) + 9);
+        ctx.font = "bold 9.5px system-ui, sans-serif";
+        ctx.fillText(`${ob.type} • ${fmtDT(ob.time)}`, padL + 4, top + 10);
       });
 
-      // Candles + SuperTrend + Volume Spike + QStick markers
+      // Price axis
+      ctx.fillStyle = "#8c9bb3";
+      ctx.font = "10px system-ui, sans-serif";
+      for (let g = 0; g <= 3; g++) {
+        const p = minP + (maxP - minP) * (g / 3);
+        const y = Y(p);
+        ctx.fillText(`$${p.toFixed(0)}`, plotW + padL + 4, y + 3);
+      }
+
+      // Candles + SuperTrend + Volume Spike + QStick
       const viewQs = qs.slice(viewStart);
       const qMax = Math.max(0.0001, ...viewQs.map(v => Math.abs(v || 0)));
 
@@ -394,10 +425,11 @@
           ctx.lineWidth = 2;
           ctx.beginPath(); ctx.moveTo(X(idx - 1), Y(st[gIdx - 1].v)); ctx.lineTo(x, Y(st[gIdx].v)); ctx.stroke();
           ctx.lineWidth = 1;
+
           if (st[gIdx].d !== st[gIdx - 1].d) {
             ctx.fillStyle = st[gIdx].d === 1 ? "#22c55e" : "#ef4444";
             ctx.font = "bold 9px system-ui, sans-serif";
-            ctx.fillText(`ST ${fmtDT(k.t).slice(6)}`, x - 14, st[gIdx].d === 1 ? Y(k.l) + 12 : Y(k.h) - 6);
+            ctx.fillText(`${st[gIdx].d === 1 ? "▲" : "▼"} ${fmtHM(k.t)}`, x - 14, st[gIdx].d === 1 ? Y(k.l) + 12 : Y(k.h) - 6);
           }
         }
 
@@ -414,13 +446,21 @@
         }
       });
 
-      // Bottom Date & Time axis
-      ctx.fillStyle = "#8c9bb3";
-      ctx.font = "9.5px system-ui, sans-serif";
+      // Bottom Date & Time bar
+      ctx.fillStyle = "#0b0e14";
+      ctx.fillRect(0, h - padB + 2, w, padB - 2);
+      ctx.strokeStyle = "#2d374d";
+      ctx.beginPath(); ctx.moveTo(padL, h - padB + 2); ctx.lineTo(w - padR, h - padB + 2); ctx.stroke();
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "bold 10px system-ui, sans-serif";
       ctx.textAlign = "center";
-      for (let s = 0; s < 4; s++) {
-        const i = Math.round((s / 3) * (view.length - 1));
-        ctx.fillText(fmtDT(view[i].t), X(i), h - 8);
+      const ticks = 4;
+      for (let s = 0; s < ticks; s++) {
+        const i = Math.round((s / (ticks - 1)) * (view.length - 1));
+        const x = X(i);
+        ctx.beginPath(); ctx.moveTo(x, h - padB + 2); ctx.lineTo(x, h - padB + 6); ctx.stroke();
+        ctx.fillText(fmtDT(view[i].t), x, h - 9);
       }
       ctx.textAlign = "left";
 
