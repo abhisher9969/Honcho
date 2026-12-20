@@ -60,6 +60,17 @@
       font-size: 13px; padding: 4px 8px; border-radius: 5px;
     }
 
+    .daily-summary { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .count-chip {
+      background: var(--bg-input); border: 1px solid var(--line-subtle);
+      border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 700;
+    }
+
+    .count-chip.call { color: var(--bull); }
+    .count-chip.put { color: var(--bear); }
+    .count-chip.price { color: #60a5fa; }
+
     select, input, button {
       background: var(--bg-input); color: var(--text-primary);
       border: 1px solid var(--line-strong); border-radius: 6px;
@@ -67,6 +78,30 @@
     }
 
     button { background: var(--blue); color: #fff; font-weight: 700; border: none; cursor: pointer; }
+    button.ghost { background: var(--bg-elevated); border: 1px solid var(--line-strong); }
+
+    .active-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .ind-tab {
+      background: var(--bg-surface); border: 1px solid var(--line-subtle);
+      border-radius: 7px; padding: 7px 10px;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+
+    .ind-tab-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; font-weight: 800;
+    }
+
+    .ind-tab-time {
+      font-size: 10.5px; color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
 
     .controls-bar {
       background: var(--bg-surface); border: 1px solid var(--line-subtle);
@@ -102,18 +137,32 @@
     }
 
     .tv-box {
-      width: 100%; height: 340px; border-radius: 6px; overflow: hidden;
+      width: 100%; height: 320px; border-radius: 6px; overflow: hidden;
       border: 1px solid var(--line-subtle); background: var(--bg-input);
     }
 
     canvas {
-      width: 100%; height: 360px; display: block;
+      width: 100%; height: 390px; display: block;
       border-radius: 6px; border: 1px solid var(--line-subtle); background: var(--bg-input);
     }
 
+    .metric-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px;
+    }
+
+    .metric-box {
+      background: var(--bg-input); border: 1px solid var(--line-subtle);
+      border-radius: 6px; padding: 7px 8px;
+    }
+
+    .metric-lbl { font-size: 10px; color: var(--text-secondary); text-transform: uppercase; display: block; }
+    .metric-val { font-size: 13px; font-weight: 700; margin-top: 2px; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+
     .event-list {
       display: flex; flex-direction: column; gap: 6px;
-      max-height: 660px; overflow-y: auto;
+      max-height: 460px; overflow-y: auto;
     }
 
     .event-item {
@@ -147,8 +196,42 @@
         <option value="15">15m</option>
         <option value="60">1h</option>
       </select>
+      <button class="ghost" id="lblToggleBtn" onclick="toggleLabels()">Labels: ON</button>
+      <button class="ghost" id="notifBtn" onclick="requestNotifPermission()">Notify On</button>
+      <button class="ghost" id="muteBtn" onclick="toggleMute()">Bell On</button>
+      <button class="ghost" id="bellTestBtn" onclick="playCallingBell()">Bell Test</button>
+      <button onclick="applyAll()">Sync & Apply</button>
     </div>
-    <button onclick="applyAll()">Sync & Apply</button>
+
+    <div class="daily-summary">
+      <span class="count-chip call" id="cntCall">CALL: 0</span>
+      <span class="count-chip put" id="cntPut">PUT: 0</span>
+      <span class="count-chip price" id="cntPrice">PRICE: 0</span>
+      <span class="count-chip" id="cntTotal">DAILY TOTAL: 0</span>
+    </div>
+  </div>
+
+  <div class="active-tabs" id="activeIndicatorTabs">
+    <div class="ind-tab">
+      <div class="ind-tab-head"><span>SuperTrend</span><span id="tabStState" class="amber">-</span></div>
+      <div class="ind-tab-time" id="tabStTime">Active: -</div>
+    </div>
+    <div class="ind-tab">
+      <div class="ind-tab-head"><span>QStick</span><span id="tabQsState" class="blue">-</span></div>
+      <div class="ind-tab-time" id="tabQsTime">Active: -</div>
+    </div>
+    <div class="ind-tab">
+      <div class="ind-tab-head"><span>Volume Spike</span><span id="tabVolState" class="amber">-</span></div>
+      <div class="ind-tab-time" id="tabVolTime">Active: -</div>
+    </div>
+    <div class="ind-tab">
+      <div class="ind-tab-head"><span>Bullish OB</span><span id="tabBullObState" class="up">-</span></div>
+      <div class="ind-tab-time" id="tabBullObTime">Active: -</div>
+    </div>
+    <div class="ind-tab">
+      <div class="ind-tab-head"><span>Bearish OB</span><span id="tabBearObState" class="down">-</span></div>
+      <div class="ind-tab-time" id="tabBearObTime">Active: -</div>
+    </div>
   </div>
 
   <div class="controls-bar">
@@ -181,7 +264,38 @@
 
     <div class="card">
       <div class="card-title">
-        <span>Side Panel — Date & Time Log</span>
+        <span>Daily Counters & Alerts</span>
+        <button class="ghost" style="padding:3px 7px;font-size:10px;" onclick="resetDailyCounts()">Reset</button>
+      </div>
+
+      <div class="metric-grid">
+        <div class="metric-box">
+          <span class="metric-lbl">Daily CALL</span>
+          <div class="metric-val up" id="sideCallCount">0</div>
+        </div>
+        <div class="metric-box">
+          <span class="metric-lbl">Daily PUT</span>
+          <div class="metric-val down" id="sidePutCount">0</div>
+        </div>
+        <div class="metric-box">
+          <span class="metric-lbl">Signals</span>
+          <div class="metric-val blue" id="sideSignalsCount">0</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <label for="priceAbove">Price Above ($)</label>
+          <input type="number" id="priceAbove" placeholder="e.g. 3600" step="any" onchange="saveAlertTargets()" />
+        </div>
+        <div>
+          <label for="priceBelow">Price Below ($)</label>
+          <input type="number" id="priceBelow" placeholder="e.g. 3100" step="any" onchange="saveAlertTargets()" />
+        </div>
+      </div>
+
+      <div class="card-title" style="margin-top:8px;">
+        <span>Date & Time Log</span>
         <span id="eventCount" class="amber">0</span>
       </div>
       <div class="event-list" id="sideEventList"></div>
@@ -191,7 +305,14 @@
   <script src="https://s3.tradingview.com/tv.js"></script>
   <script>
     const FEED_HOSTS = ["https://data-api.binance.vision", "https://api.binance.com"];
+    const MUTE_KEY = "honcho_new_muted_v1";
+    const TARGETS_KEY = "honcho_new_targets_v1";
+    const lastAlertAt = {};
+
     let lastCandles = [];
+    let showLabels = true;
+    let isMuted = false;
+    let lastStDir = null;
 
     const fmtDT = (ms) => {
       const d = new Date(ms);
@@ -206,6 +327,120 @@
       const d = new Date(ms);
       return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
     };
+
+    function todayKey() {
+      const d = new Date();
+      return `honcho_new_daily_${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    }
+
+    function getDailyCounts() {
+      try {
+        const raw = localStorage.getItem(todayKey());
+        const p = raw ? JSON.parse(raw) : {};
+        return { call: +p.call || 0, put: +p.put || 0, price: +p.price || 0 };
+      } catch {
+        return { call: 0, put: 0, price: 0 };
+      }
+    }
+
+    function saveDailyCounts(c) {
+      try { localStorage.setItem(todayKey(), JSON.stringify(c)); } catch {}
+      renderDailyCounts(c);
+    }
+
+    function renderDailyCounts(c = getDailyCounts()) {
+      const signals = c.call + c.put;
+      const total = signals + c.price;
+      document.getElementById("cntCall").innerText = `CALL: ${c.call}`;
+      document.getElementById("cntPut").innerText = `PUT: ${c.put}`;
+      document.getElementById("cntPrice").innerText = `PRICE: ${c.price}`;
+      document.getElementById("cntTotal").innerText = `DAILY TOTAL: ${total}`;
+      document.getElementById("sideCallCount").innerText = String(c.call);
+      document.getElementById("sidePutCount").innerText = String(c.put);
+      document.getElementById("sideSignalsCount").innerText = String(signals);
+    }
+
+    function resetDailyCounts() {
+      saveDailyCounts({ call: 0, put: 0, price: 0 });
+    }
+
+    function renderMuteButton() {
+      document.getElementById("muteBtn").innerText = isMuted ? "Bell Muted" : "Bell On";
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      try { localStorage.setItem(MUTE_KEY, isMuted ? "1" : "0"); } catch {}
+      renderMuteButton();
+    }
+
+    function playCallingBell() {
+      if (isMuted) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        [0, 0.26, 0.52].forEach(offset => {
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc1.type = "sine";
+          osc2.type = "triangle";
+          osc1.frequency.setValueAtTime(1046.5, ctx.currentTime + offset);
+          osc2.frequency.setValueAtTime(1567.98, ctx.currentTime + offset);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + offset);
+          gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + offset + 0.22);
+          osc1.connect(gain); osc2.connect(gain); gain.connect(ctx.destination);
+          osc1.start(ctx.currentTime + offset); osc2.start(ctx.currentTime + offset);
+          osc1.stop(ctx.currentTime + offset + 0.23); osc2.stop(ctx.currentTime + offset + 0.23);
+        });
+      } catch {}
+    }
+
+    function canFire(key) {
+      const now = Date.now();
+      if (lastAlertAt[key] && now - lastAlertAt[key] < 60000) return false;
+      lastAlertAt[key] = now;
+      return true;
+    }
+
+    function recordAlert(type, msg) {
+      const c = getDailyCounts();
+      if (type === "call") c.call += 1;
+      else if (type === "put") c.put += 1;
+      else c.price += 1;
+      saveDailyCounts(c);
+      playCallingBell();
+      if ("Notification" in window && Notification.permission === "granted") {
+        try { new Notification("HONCHO Alert", { body: msg }); } catch {}
+      }
+    }
+
+    function requestNotifPermission() {
+      if ("Notification" in window) Notification.requestPermission();
+    }
+
+    function saveAlertTargets() {
+      const d = {
+        above: document.getElementById("priceAbove").value,
+        below: document.getElementById("priceBelow").value
+      };
+      try { localStorage.setItem(TARGETS_KEY, JSON.stringify(d)); } catch {}
+    }
+
+    function loadAlertTargets() {
+      try {
+        const d = JSON.parse(localStorage.getItem(TARGETS_KEY) || "{}");
+        if (d.above !== undefined) document.getElementById("priceAbove").value = d.above;
+        if (d.below !== undefined) document.getElementById("priceBelow").value = d.below;
+      } catch {}
+    }
+
+    function toggleLabels() {
+      showLabels = !showLabels;
+      document.getElementById("lblToggleBtn").innerText = showLabels ? "Labels: ON" : "Labels: OFF";
+      if (lastCandles.length) analyze(lastCandles);
+    }
 
     function getBinanceSymbol(tvSym) {
       return tvSym.includes("BTC") ? "BTCUSDT" : "ETHUSDT";
@@ -292,43 +527,74 @@
 
       const obs = [];
       const events = [];
+      let lastStEvent = null, lastQsEvent = null, lastVolEvent = null, lastBullOb = null, lastBearOb = null;
 
       for (let i = 2; i < candles.length; i++) {
         const k = candles[i], prev = candles[i - 1], prev2 = candles[i - 2];
 
         if (st[i] && st[i - 1] && st[i].d !== st[i - 1].d) {
-          events.push({
-            type: st[i].d === 1 ? "SuperTrend BULL" : "SuperTrend BEAR",
-            cls: st[i].d === 1 ? "up" : "down",
-            time: k.t, price: k.c
-          });
+          const ev = { type: st[i].d === 1 ? "ST ▲" : "ST ▼", cls: st[i].d === 1 ? "up" : "down", time: k.t, price: k.c };
+          events.push(ev); lastStEvent = ev;
         }
-
         if (qs[i] != null && qs[i - 1] != null) {
-          if (qs[i - 1] <= 0 && qs[i] > 0) events.push({ type: "QStick +Cross", cls: "up", time: k.t, price: k.c });
-          if (qs[i - 1] >= 0 && qs[i] < 0) events.push({ type: "QStick -Cross", cls: "down", time: k.t, price: k.c });
+          if (qs[i - 1] <= 0 && qs[i] > 0) {
+            const ev = { type: "QS +", cls: "up", time: k.t, price: k.c };
+            events.push(ev); lastQsEvent = ev;
+          } else if (qs[i - 1] >= 0 && qs[i] < 0) {
+            const ev = { type: "QS -", cls: "down", time: k.t, price: k.c };
+            events.push(ev); lastQsEvent = ev;
+          }
         }
-
         if (k.v >= avgV * volMult) {
-          events.push({ type: "Volume Spike", cls: "amber", time: k.t, price: k.c });
+          const ev = { type: "VOL ⚡", cls: "amber", time: k.t, price: k.c };
+          events.push(ev); lastVolEvent = ev;
         }
-
         if (i < candles.length - 1) {
           const next = candles[i + 1];
           if (prev2.c < prev2.o && prev.c < prev.o && next.c > next.o && next.h > prev.h) {
             const ob = { type: "Bullish OB", cls: "up", low: prev.l, high: prev.h, time: prev.t };
-            obs.push(ob);
-            events.push({ type: "Bullish OB", cls: "up", time: prev.t, price: prev.l });
+            obs.push(ob); events.push({ type: "Bullish OB", cls: "up", time: prev.t, price: prev.l }); lastBullOb = ob;
           } else if (prev2.c > prev2.o && prev.c > prev.o && next.c < next.o && next.l < prev.l) {
             const ob = { type: "Bearish OB", cls: "down", low: prev.l, high: prev.h, time: prev.t };
-            obs.push(ob);
-            events.push({ type: "Bearish OB", cls: "down", time: prev.t, price: prev.h });
+            obs.push(ob); events.push({ type: "Bearish OB", cls: "down", time: prev.t, price: prev.h }); lastBearOb = ob;
           }
         }
       }
 
+      // Price above/below alerts
+      const lastPrice = candles[candles.length - 1].c;
+      const above = parseFloat(document.getElementById("priceAbove").value);
+      const below = parseFloat(document.getElementById("priceBelow").value);
+      if (!isNaN(above) && lastPrice >= above && canFire("price_above")) {
+        recordAlert("price", `Price $${lastPrice.toFixed(2)} >= $${above}`);
+      }
+      if (!isNaN(below) && lastPrice <= below && canFire("price_below")) {
+        recordAlert("price", `Price $${lastPrice.toFixed(2)} <= $${below}`);
+      }
+
+      // SuperTrend flip daily counter + calling bell
+      const latestSt = st[st.length - 1];
+      if (latestSt) {
+        if (lastStDir && lastStDir !== latestSt.d && canFire(`st_flip_${latestSt.d}`)) {
+          const isCall = latestSt.d === 1;
+          recordAlert(isCall ? "call" : "put", `HONCHO ${isCall ? "CALL" : "PUT"} @ $${lastPrice.toFixed(2)}`);
+        }
+        lastStDir = latestSt.d;
+      }
+
+      document.getElementById("tabStState").innerText = lastStEvent ? lastStEvent.type : "-";
+      document.getElementById("tabStTime").innerText = `Active: ${lastStEvent ? fmtDT(lastStEvent.time) : "-"}`;
+      document.getElementById("tabQsState").innerText = lastQsEvent ? lastQsEvent.type : "-";
+      document.getElementById("tabQsTime").innerText = `Active: ${lastQsEvent ? fmtDT(lastQsEvent.time) : "-"}`;
+      document.getElementById("tabVolState").innerText = lastVolEvent ? "⚡ SPIKE" : "-";
+      document.getElementById("tabVolTime").innerText = `Active: ${lastVolEvent ? fmtDT(lastVolEvent.time) : "-"}`;
+      document.getElementById("tabBullObState").innerText = lastBullOb ? "ACTIVE" : "-";
+      document.getElementById("tabBullObTime").innerText = `Active: ${lastBullOb ? fmtDT(lastBullOb.time) : "-"}`;
+      document.getElementById("tabBearObState").innerText = lastBearOb ? "ACTIVE" : "-";
+      document.getElementById("tabBearObTime").innerText = `Active: ${lastBearOb ? fmtDT(lastBearOb.time) : "-"}`;
+
       const recentObs = obs.slice(-Math.max(2, Math.min(5, Math.floor(obLook / 5))));
-      const recentEvents = events.slice(-35).reverse();
+      const recentEvents = events.slice(-40).reverse();
 
       document.getElementById("eventCount").innerText = String(recentEvents.length);
       document.getElementById("sideEventList").innerHTML = recentEvents.map(ev => `
@@ -350,14 +616,12 @@
       const view = candles.slice(viewStart);
       if (!view.length) return;
 
-      document.getElementById("chartRangeDt").innerText =
-        `${fmtDT(view[0].t)} → ${fmtDT(view[view.length - 1].t)}`;
+      document.getElementById("chartRangeDt").innerText = `${fmtDT(view[0].t)} → ${fmtDT(view[view.length - 1].t)}`;
 
       const dpr = window.devicePixelRatio || 1;
       const w = Math.max(300, cv.clientWidth || 600);
-      const h = Math.max(280, cv.clientHeight || 360);
-      cv.width = Math.round(w * dpr);
-      cv.height = Math.round(h * dpr);
+      const h = Math.max(300, cv.clientHeight || 390);
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
 
       const ctx = cv.getContext("2d");
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -375,9 +639,6 @@
       const X = i => padL + (i / Math.max(1, view.length - 1)) * plotW;
       const Y = p => padT + (1 - (p - minP) / (maxP - minP)) * (priceH - 8);
 
-      // Top strip inside canvas
-      ctx.fillStyle = "#0b0e14";
-      ctx.fillRect(0, 0, w, padT - 2);
       ctx.fillStyle = "#f59e0b";
       ctx.font = "bold 10px system-ui, sans-serif";
       ctx.textAlign = "left";
@@ -386,27 +647,25 @@
       ctx.fillText(`END: ${fmtDT(view[view.length - 1].t)}`, w - padR, 13);
       ctx.textAlign = "left";
 
-      // Order Block zones + date/time
       obs.forEach(ob => {
         const y1 = Y(ob.high), y2 = Y(ob.low);
-        const top = Math.min(y1, y2), height = Math.max(8, Math.abs(y2 - y1));
+        const top = Math.min(y1, y2), height = Math.max(10, Math.abs(y2 - y1));
         ctx.fillStyle = ob.type === "Bullish OB" ? "rgba(34,197,94,0.16)" : "rgba(239,68,68,0.16)";
         ctx.fillRect(padL, top, plotW, height);
-        ctx.fillStyle = ob.type === "Bullish OB" ? "#22c55e" : "#ef4444";
-        ctx.font = "bold 9.5px system-ui, sans-serif";
-        ctx.fillText(`${ob.type} • ${fmtDT(ob.time)}`, padL + 4, top + 10);
+        if (showLabels) {
+          ctx.fillStyle = ob.type === "Bullish OB" ? "#22c55e" : "#ef4444";
+          ctx.font = "bold 9.5px system-ui, sans-serif";
+          ctx.fillText(`${ob.type} • ${fmtDT(ob.time)}`, padL + 4, top + 10);
+        }
       });
 
-      // Price axis
       ctx.fillStyle = "#8c9bb3";
       ctx.font = "10px system-ui, sans-serif";
       for (let g = 0; g <= 3; g++) {
         const p = minP + (maxP - minP) * (g / 3);
-        const y = Y(p);
-        ctx.fillText(`$${p.toFixed(0)}`, plotW + padL + 4, y + 3);
+        ctx.fillText(`$${p.toFixed(0)}`, plotW + padL + 4, Y(p) + 3);
       }
 
-      // Candles + SuperTrend + Volume Spike + QStick
       const viewQs = qs.slice(viewStart);
       const qMax = Math.max(0.0001, ...viewQs.map(v => Math.abs(v || 0)));
 
@@ -426,41 +685,47 @@
           ctx.beginPath(); ctx.moveTo(X(idx - 1), Y(st[gIdx - 1].v)); ctx.lineTo(x, Y(st[gIdx].v)); ctx.stroke();
           ctx.lineWidth = 1;
 
-          if (st[gIdx].d !== st[gIdx - 1].d) {
+          if (showLabels && st[gIdx].d !== st[gIdx - 1].d) {
             ctx.fillStyle = st[gIdx].d === 1 ? "#22c55e" : "#ef4444";
             ctx.font = "bold 9px system-ui, sans-serif";
-            ctx.fillText(`${st[gIdx].d === 1 ? "▲" : "▼"} ${fmtHM(k.t)}`, x - 14, st[gIdx].d === 1 ? Y(k.l) + 12 : Y(k.h) - 6);
+            ctx.fillText(`${st[gIdx].d === 1 ? "ST ▲" : "ST ▼"} ${fmtHM(k.t)}`, x - 16, st[gIdx].d === 1 ? Y(k.l) + 12 : Y(k.h) - 6);
           }
         }
 
         if (k.v >= avgV * volMult) {
           ctx.fillStyle = "#f59e0b";
           ctx.beginPath(); ctx.arc(x, Y(k.h) - 5, 3.2, 0, Math.PI * 2); ctx.fill();
+          if (showLabels) {
+            ctx.font = "bold 8.5px system-ui, sans-serif";
+            ctx.fillText(`⚡${fmtHM(k.t)}`, x - 12, Y(k.h) - 14);
+          }
         }
 
         const q = viewQs[idx];
+        const prevQ = idx > 0 ? viewQs[idx - 1] : null;
         if (q != null) {
           const y0 = qsTop + qsH / 2, y = y0 - (q / qMax) * (qsH / 2 - 2);
           ctx.fillStyle = q >= 0 ? "rgba(34,197,94,0.65)" : "rgba(239,68,68,0.65)";
           ctx.fillRect(x - 2, Math.min(y, y0), 4, Math.max(1, Math.abs(y - y0)));
+
+          if (showLabels && prevQ != null && ((prevQ <= 0 && q > 0) || (prevQ >= 0 && q < 0))) {
+            const isPos = q > 0;
+            ctx.fillStyle = isPos ? "#22c55e" : "#ef4444";
+            ctx.font = "bold 8.5px system-ui, sans-serif";
+            ctx.fillText(`${isPos ? "QS +" : "QS -"} ${fmtHM(k.t)}`, x - 14, qsTop + 9);
+          }
         }
       });
 
-      // Bottom Date & Time bar
-      ctx.fillStyle = "#0b0e14";
-      ctx.fillRect(0, h - padB + 2, w, padB - 2);
       ctx.strokeStyle = "#2d374d";
       ctx.beginPath(); ctx.moveTo(padL, h - padB + 2); ctx.lineTo(w - padR, h - padB + 2); ctx.stroke();
 
       ctx.fillStyle = "#e2e8f0";
       ctx.font = "bold 10px system-ui, sans-serif";
       ctx.textAlign = "center";
-      const ticks = 4;
-      for (let s = 0; s < ticks; s++) {
-        const i = Math.round((s / (ticks - 1)) * (view.length - 1));
-        const x = X(i);
-        ctx.beginPath(); ctx.moveTo(x, h - padB + 2); ctx.lineTo(x, h - padB + 6); ctx.stroke();
-        ctx.fillText(fmtDT(view[i].t), x, h - 9);
+      for (let s = 0; s < 4; s++) {
+        const i = Math.round((s / 3) * (view.length - 1));
+        ctx.fillText(fmtDT(view[i].t), X(i), h - 9);
       }
       ctx.textAlign = "left";
 
@@ -484,6 +749,10 @@
       if (lastCandles.length) analyze(lastCandles);
     });
 
+    try { isMuted = localStorage.getItem(MUTE_KEY) === "1"; } catch {}
+    loadAlertTargets();
+    renderMuteButton();
+    renderDailyCounts();
     applyAll();
     setInterval(applyAll, 30000);
   </script>
