@@ -4,499 +4,309 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b0e11">
-<title>Trading App</title>
+<title>Trade</title>
 <style>
-  :root{
-    --bg:#0b0e11; --panel:#161a1e; --line:#2b3139; --text:#eaecef; --mute:#848e9c;
-    --up:#0ecb81; --down:#f6465d; --gold:#f0b90b;
-  }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
-  body{display:flex;flex-direction:column;
-    padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
-  .hidden{display:none!important}
-
-  /* tab bar */
-  .tabs{display:flex;background:var(--panel);border-bottom:1px solid var(--line)}
-  .tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);
-    font-size:14px;font-weight:600;padding:11px 8px}
-  .tabs button.on{color:var(--gold);border-bottom-color:var(--gold)}
-
-  #tv{flex:1;min-height:0}
-  #own{flex:1;min-height:0;display:flex;flex-direction:column}
-
-  header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 6px;gap:8px}
-  select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;
-    font-size:16px;font-weight:600;padding:6px 8px}
-  .price{text-align:right;line-height:1.15}
-  .price b{font-size:22px;font-variant-numeric:tabular-nums}
-  .price small{display:block;font-size:12px;font-variant-numeric:tabular-nums}
-  .up{color:var(--up)} .down{color:var(--down)}
-  nav{display:flex;gap:2px;padding:0 8px;overflow-x:auto;scrollbar-width:none}
-  nav button{background:none;border:0;color:var(--mute);font-size:14px;padding:8px 10px;border-radius:6px}
-  nav button.on{color:var(--gold);background:var(--panel)}
-  .legend{padding:4px 12px 0;font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums;
-    min-height:44px;line-height:1.5}
-  .legend span{margin-right:8px}
-  #wrap{position:relative;flex:1;min-height:0}
-  canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
-  #msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    color:var(--mute);font-size:14px;text-align:center;padding:24px;pointer-events:none}
-  footer{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--line);
-    font-size:12px;color:var(--mute);flex-wrap:wrap}
-  footer label{display:flex;align-items:center;gap:5px}
-  footer input{width:48px;background:var(--panel);color:var(--text);border:1px solid var(--line);
-    border-radius:5px;padding:4px 6px;font-size:14px}
-  .sig{margin-left:auto;font-weight:700;font-size:13px}
+:root{--bg:#0b0e11;--p:#181a20;--l:#2b3139;--t:#eaecef;--m:#848e9c;--u:#0ecb81;--d:#f6465d;--g:#f0b90b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--t);font:13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+.u{color:var(--u)}.d{color:var(--d)}
+header{background:var(--p);padding:10px 12px 8px;border-radius:0 0 8px 8px}
+.r{display:flex;justify-content:space-between;align-items:center}
+select{background:var(--bg);color:var(--t);border:1px solid var(--l);border-radius:6px;font:600 16px system-ui;padding:5px 8px}
+.px{text-align:right;line-height:1.15}.px b{font-size:22px;font-variant-numeric:tabular-nums}.px small{display:block}
+.st{display:flex;justify-content:space-between;margin-top:8px;color:var(--m);font-size:11.5px}.st b{color:var(--t);font-weight:500}
+.tabs{display:flex;border-bottom:1px solid var(--l);margin-top:4px}
+.tabs button,.tf button{background:none;border:0;color:var(--m);font:600 13px system-ui;padding:10px 12px;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--t);border-bottom-color:var(--g)}
+main{flex:1;min-height:0;position:relative}
+main>section{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg)}
+main>section.on{display:flex}
+.tf{display:flex;padding:0 6px;overflow-x:auto}.tf button{padding:7px 9px;font-weight:500}.tf button.on{color:var(--g);background:var(--p);border-radius:5px}
+#lg{padding:2px 12px 4px;font-size:11.5px;color:var(--m);min-height:18px}
+.wrap{position:relative;flex:1;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.h,.row{display:grid;grid-template-columns:1.2fr 1fr 1fr;padding:3px 12px;font-variant-numeric:tabular-nums}
+.h{color:var(--m);font-size:11.5px}.h span:nth-child(n+2),.row span:nth-child(n+2){text-align:right}
+.row{position:relative;background:linear-gradient(to left,var(--c) var(--w,0%),transparent var(--w,0%))}
+.row.a{--c:rgba(246,70,93,.16)}.row.b{--c:rgba(14,203,129,.16)}.row.t{--c:transparent}
+.mid{padding:6px 12px;font:600 17px system-ui;border-block:1px solid var(--l);margin:3px 0}
+.scroll{flex:1;overflow:auto}
+@media(min-width:900px){
+ .tabs{display:none}
+ main{display:grid;grid-template-columns:1fr 320px;grid-template-rows:1fr 1fr;gap:4px}
+ main>section{position:static;display:flex;min-height:0}
+ #chart{grid-row:1/3}
+}
 </style>
 </head>
 <body>
 
-<div class="tabs">
-  <button data-tab="tv" class="on">TradingView</button>
-  <button data-tab="own">QStick Chart</button>
-</div>
-
-<!-- TAB 1: TradingView full interface (loaded on first open) -->
-<section id="tv"></section>
-
-<!-- TAB 2: own chart with Supertrend, RSI, QStick -->
-<section id="own" class="hidden">
-  <header>
+<header>
+  <div class="r">
     <select id="sym" aria-label="Pair">
-      <option value="ETHUSDT">ETH/USDT</option>
-      <option value="BTCUSDT">BTC/USDT</option>
-      <option value="BNBUSDT">BNB/USDT</option>
-      <option value="SOLUSDT">SOL/USDT</option>
-      <option value="XRPUSDT">XRP/USDT</option>
+      <option value="ETHUSDT">ETH/USDT</option><option value="BTCUSDT">BTC/USDT</option>
+      <option value="BNBUSDT">BNB/USDT</option><option value="SOLUSDT">SOL/USDT</option>
+      <option value="XRPUSDT">XRP/USDT</option><option value="DOGEUSDT">DOGE/USDT</option>
     </select>
-    <div class="price"><b id="last">--</b><small id="chg">--</small></div>
-  </header>
-
-  <nav id="tf"></nav>
-  <div class="legend" id="legend"></div>
-
-  <div id="wrap">
-    <canvas id="cv"></canvas>
-    <div id="msg">Loading…</div>
+    <div class="px"><b id="last">--</b><small id="chg">--</small></div>
   </div>
+  <div class="st"><span>24h High <b id="hi">--</b></span><span>24h Low <b id="lo">--</b></span><span>Vol(USDT) <b id="vol">--</b></span></div>
+</header>
 
-  <footer>
-    <label>ATR <input id="per" type="number" min="1" max="50" value="10" inputmode="numeric"></label>
-    <label>Factor <input id="mul" type="number" min="0.5" max="10" step="0.5" value="3" inputmode="decimal"></label>
-    <label>RSI <input id="rp" type="number" min="2" max="50" value="14" inputmode="numeric"></label>
-    <label>OB <input id="ob" type="number" min="50" max="99" value="70" inputmode="numeric"></label>
-    <label>OS <input id="os" type="number" min="1" max="50" value="30" inputmode="numeric"></label>
-    <label>QStick <input id="qp" type="number" min="1" max="50" value="8" inputmode="numeric"></label>
-    <span class="sig" id="sig"></span>
-  </footer>
-</section>
+<nav class="tabs" id="tabs">
+  <button data-t="chart" class="on">Chart</button><button data-t="book">Order Book</button><button data-t="trades">Trades</button>
+</nav>
+
+<main>
+  <section id="chart" class="on">
+    <div class="tf" id="tf"></div>
+    <div id="lg"></div>
+    <div class="wrap"><canvas id="cv"></canvas></div>
+  </section>
+  <section id="book">
+    <div class="h"><span>Price</span><span>Amount</span><span>Total</span></div>
+    <div class="scroll"><div id="asks"></div><div class="mid" id="mid">--</div><div id="bids"></div></div>
+  </section>
+  <section id="trades">
+    <div class="h"><span>Price</span><span>Amount</span><span>Time</span></div>
+    <div class="scroll" id="tr"></div>
+  </section>
+</main>
 
 <script>
 (() => {
-  const TF = ["1m","5m","15m","1h","4h","1d"];
-  const REST = "https://api.binance.com/api/v3";
-  const WS = "wss://stream.binance.com:9443/ws/";
+  /* ---- settings: change these to tune indicators ---- */
+  const P = 10, M = 3;      // Supertrend ATR period / factor
+  const R = 14;             // RSI period
+  const Q = 8;              // QStick period
 
+  const REST = "https://api.binance.com/api/v3";
+  const WSU  = "wss://stream.binance.com:9443/stream?streams=";
   const $ = id => document.getElementById(id);
   const cv = $("cv"), ctx = cv.getContext("2d");
-  const state = { sym:"ETHUSDT", tf:"15m", c:[], st:[], rsi:[], qs:[], count:90, off:0, cross:null, ws:null, token:0 };
+  const S = { sym:"ETHUSDT", tf:"15m", c:[], st:[], rs:[], qs:[], n:90, off:0, ws:null, tr:[], last:0 };
+  let tok = 0;
 
-  /* ================= TABS ================= */
-  let tvDone = false, ownStarted = false;
+  const dec = v => v >= 1000 ? 2 : v >= 1 ? 3 : 5;
+  const f = (v, d) => (+v).toLocaleString("en-US", { minimumFractionDigits:d, maximumFractionDigits:d });
+  const q = new Set();
+  const later = fn => { if (!q.size) requestAnimationFrame(() => { q.forEach(g => g()); q.clear(); }); q.add(fn); };
 
-  function mountTV(){
-    if (tvDone) return; tvDone = true;
-    const host = $("tv");
-    host.innerHTML =
-      '<div class="tradingview-widget-container" style="height:100%;width:100%">' +
-      '<div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div>';
-    const s = document.createElement("script");
-    s.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
-    s.async = true;
-    s.innerHTML = JSON.stringify({
-      autosize: true,
-      symbol: "BINANCE:ETHUSDT",
-      interval: "15",
-      timezone: "Asia/Kolkata",
-      theme: "dark",
-      style: "1",
-      locale: "en",
-      allow_symbol_change: true,
-      hide_side_toolbar: false,
-      withdateranges: true,
-      save_image: true,
-      studies: ["STD;Supertrend", "STD;RSI"],
-      support_host: "https://www.tradingview.com"
-    });
-    host.firstChild.appendChild(s);
-  }
-
-  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
-    const t = b.dataset.tab;
-    document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
-    $("tv").classList.toggle("hidden", t !== "tv");
-    $("own").classList.toggle("hidden", t !== "own");
-    if (t === "tv") mountTV();
-    else { if (!ownStarted){ ownStarted = true; load(); } draw(); }
+  /* ---- tabs (mobile) ---- */
+  $("tabs").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    [...$("tabs").children].forEach(x => x.classList.toggle("on", x === b));
+    document.querySelectorAll("main>section").forEach(s => s.classList.toggle("on", s.id === b.dataset.t));
+    draw();
+  };
+  ["1m","5m","15m","1h","4h","1d"].forEach(t => {
+    const b = document.createElement("button"); b.textContent = t; b.dataset.tf = t;
+    b.onclick = () => { S.tf = t; load(); }; $("tf").appendChild(b);
   });
+  $("sym").onchange = e => { S.sym = e.target.value; S.tr = []; load(); };
 
-  /* ================= OWN CHART ================= */
-
-  /* ---------- timeframe buttons ---------- */
-  TF.forEach(t => {
-    const b = document.createElement("button");
-    b.textContent = t; b.dataset.tf = t;
-    b.onclick = () => { state.tf = t; load(); };
-    $("tf").appendChild(b);
-  });
-  const markTF = () => [...$("tf").children].forEach(b => b.classList.toggle("on", b.dataset.tf === state.tf));
-
-  $("sym").onchange = e => { state.sym = e.target.value; load(); };
-  ["per","mul","rp","ob","os","qp"].forEach(id => $(id).onchange = () => { compute(); draw(); });
-
-  /* ---------- indicators ---------- */
-  function compute(){
-    const c = state.c, n = c.length;
-    const P = Math.max(1, +$("per").value || 10), M = Math.max(0.1, +$("mul").value || 3);
-    const st = new Array(n).fill(null);
-    let atr = 0, fu = 0, fl = 0, dir = 1;
+  /* ---- indicators ---- */
+  function calc(){
+    const c = S.c, n = c.length;
+    let atr = 0, fu = 0, fl = 0, dir = 1, g = 0, l = 0, sum = 0;
+    S.st = []; S.rs = []; S.qs = [];
     for (let i = 0; i < n; i++){
       const k = c[i], pc = i ? c[i-1].c : k.c;
       const tr = Math.max(k.h - k.l, Math.abs(k.h - pc), Math.abs(k.l - pc));
       atr = i < P ? (atr * i + tr) / (i + 1) : (atr * (P - 1) + tr) / P;
-      const mid = (k.h + k.l) / 2;
-      const bu = mid + M * atr, bl = mid - M * atr;
-      if (i === 0){ fu = bu; fl = bl; }
+      const m = (k.h + k.l) / 2, bu = m + M * atr, bl = m - M * atr;
+      if (!i){ fu = bu; fl = bl; }
       else {
         fu = (bu < fu || pc > fu) ? bu : fu;
         fl = (bl > fl || pc < fl) ? bl : fl;
-        if (dir === 1 && k.c < fl) dir = -1;
-        else if (dir === -1 && k.c > fu) dir = 1;
+        if (dir === 1 && k.c < fl) dir = -1; else if (dir === -1 && k.c > fu) dir = 1;
       }
-      if (i >= P) st[i] = { v: dir === 1 ? fl : fu, d: dir };
+      S.st[i] = i >= P ? { v: dir === 1 ? fl : fu, d: dir } : null;
+      if (i){
+        const d = k.c - pc, u = Math.max(d, 0), w = Math.max(-d, 0);
+        if (i <= R){ g += u; l += w; if (i === R){ g /= R; l /= R; } }
+        else { g = (g * (R - 1) + u) / R; l = (l * (R - 1) + w) / R; }
+        S.rs[i] = i >= R ? (l ? 100 - 100 / (1 + g / l) : 100) : null;
+      } else S.rs[i] = null;
+      sum += k.c - k.o; if (i >= Q) sum -= c[i-Q].c - c[i-Q].o;
+      S.qs[i] = i >= Q - 1 ? sum / Q : null;
     }
-    state.st = st;
-
-    // RSI (Wilder)
-    const R = Math.max(2, +$("rp").value || 14), rsi = new Array(n).fill(null);
-    let g = 0, l = 0;
-    for (let i = 1; i < n; i++){
-      const d = c[i].c - c[i-1].c, up = Math.max(d,0), dn = Math.max(-d,0);
-      if (i <= R){ g += up; l += dn; if (i === R){ g /= R; l /= R; rsi[i] = l === 0 ? 100 : 100 - 100/(1+g/l); } }
-      else { g = (g*(R-1)+up)/R; l = (l*(R-1)+dn)/R; rsi[i] = l === 0 ? 100 : 100 - 100/(1+g/l); }
-    }
-    state.rsi = rsi;
-
-    // QStick: simple moving average of (close - open)
-    const Q = Math.max(1, +$("qp").value || 8), qs = new Array(n).fill(null);
-    let sum = 0;
-    for (let i = 0; i < n; i++){
-      sum += c[i].c - c[i].o;
-      if (i >= Q) sum -= c[i-Q].c - c[i-Q].o;
-      if (i >= Q - 1) qs[i] = sum / Q;
-    }
-    state.qs = qs;
-    updateHeader();
   }
 
-  /* ---------- data ---------- */
-  const fmt = (v, d) => v.toLocaleString("en-US", { minimumFractionDigits:d, maximumFractionDigits:d });
-  const dec = v => v >= 1000 ? 2 : v >= 1 ? 3 : 5;
-  const msg = t => { $("msg").textContent = t || ""; $("msg").style.display = t ? "flex" : "none"; };
-
+  /* ---- data ---- */
   async function load(){
-    const my = ++state.token;
-    markTF(); msg("Loading…");
-    if (state.ws){ state.ws.onclose = null; state.ws.close(); state.ws = null; }
+    const my = ++tok;
+    [...$("tf").children].forEach(b => b.classList.toggle("on", b.dataset.tf === S.tf));
+    if (S.ws){ S.ws.onclose = null; S.ws.close(); }
     try {
-      const r = await fetch(`${REST}/klines?symbol=${state.sym}&interval=${state.tf}&limit=500`);
-      if (!r.ok) throw new Error(r.status);
-      const j = await r.json();
-      if (my !== state.token) return;
-      state.c = j.map(k => ({ t:k[0], o:+k[1], h:+k[2], l:+k[3], c:+k[4], v:+k[5] }));
-      state.off = 0; state.cross = null;
-      compute(); draw(); msg("");
-      fetch24h(); connect(my);
-    } catch (e){
-      if (my === state.token) msg("Couldn't load data. Check your internet connection and try again.");
-    }
+      const r = await fetch(`${REST}/klines?symbol=${S.sym}&interval=${S.tf}&limit=500`);
+      if (!r.ok) throw 0;
+      const j = await r.json(); if (my !== tok) return;
+      S.c = j.map(k => ({ t:k[0], o:+k[1], h:+k[2], l:+k[3], c:+k[4], v:+k[5] }));
+      S.off = 0; calc(); draw();
+    } catch (e){ $("lg").textContent = "Couldn't load data. Check your internet connection."; }
+    stream(my);
   }
 
-  async function fetch24h(){
-    try {
-      const r = await fetch(`${REST}/ticker/24hr?symbol=${state.sym}`);
-      const j = await r.json();
-      state.pct = +j.priceChangePercent;
-      updateHeader();
-    } catch (e) {}
-  }
-
-  function connect(my){
-    const ws = new WebSocket(`${WS}${state.sym.toLowerCase()}@kline_${state.tf}`);
-    state.ws = ws;
+  function stream(my){
+    const s = S.sym.toLowerCase();
+    const ws = S.ws = new WebSocket(WSU + [`${s}@ticker`, `${s}@kline_${S.tf}`, `${s}@depth20@100ms`, `${s}@trade`].join("/"));
     ws.onmessage = ev => {
-      if (my !== state.token) return;
-      const k = JSON.parse(ev.data).k;
-      const bar = { t:k.t, o:+k.o, h:+k.h, l:+k.l, c:+k.c, v:+k.v };
-      const last = state.c[state.c.length - 1];
-      if (last && last.t === bar.t) state.c[state.c.length - 1] = bar;
-      else { state.c.push(bar); if (state.c.length > 1000) state.c.shift(); }
-      compute(); draw();
+      if (my !== tok) return;
+      const { stream: st, data: d } = JSON.parse(ev.data);
+      if (st.endsWith("@ticker")) ticker(d);
+      else if (st.includes("@kline")){
+        const k = d.k, b = { t:k.t, o:+k.o, h:+k.h, l:+k.l, c:+k.c, v:+k.v };
+        const e = S.c[S.c.length - 1];
+        if (e && e.t === b.t) S.c[S.c.length - 1] = b; else { S.c.push(b); if (S.c.length > 1000) S.c.shift(); }
+        calc(); later(draw);
+      }
+      else if (st.includes("@depth")) later(() => book(d));
+      else { S.tr.unshift(d); if (S.tr.length > 40) S.tr.pop(); later(trades); }
     };
-    ws.onclose = () => { if (my === state.token) setTimeout(() => my === state.token && connect(my), 2000); };
+    ws.onclose = () => { if (my === tok) setTimeout(() => my === tok && stream(my), 2000); };
   }
 
-  function updateHeader(){
-    const c = state.c; if (!c.length) return;
-    const last = c[c.length - 1], prev = c[c.length - 2] || last;
-    const d = dec(last.c);
-    $("last").textContent = fmt(last.c, d);
-    $("last").className = last.c >= prev.c ? "up" : "down";
-    if (state.pct != null){
-      const p = state.pct;
-      $("chg").textContent = (p >= 0 ? "+" : "") + p.toFixed(2) + "% 24h";
-      $("chg").className = p >= 0 ? "up" : "down";
-    }
-    const s = state.st[state.st.length - 1];
-    if (s){
-      const r = state.rsi[state.rsi.length - 1];
-      const OB = +$("ob").value || 70, OS = +$("os").value || 30;
-      const z = r == null ? "" : " | RSI " + r.toFixed(0) + (r >= OB ? " overbought" : r <= OS ? " oversold" : "");
-      $("sig").textContent = (s.d === 1 ? "Supertrend: Buy" : "Supertrend: Sell") + z;
-      $("sig").className = "sig " + (s.d === 1 ? "up" : "down");
-    }
+  function ticker(d){
+    const dd = dec(+d.c), up = +d.P >= 0;
+    S.last = +d.c;
+    $("last").textContent = f(d.c, dd); $("last").className = up ? "u" : "d";
+    $("chg").textContent = (up ? "+" : "") + (+d.P).toFixed(2) + "%"; $("chg").className = up ? "u" : "d";
+    $("hi").textContent = f(d.h, dd); $("lo").textContent = f(d.l, dd);
+    $("vol").textContent = (+d.q).toLocaleString("en-US", { maximumFractionDigits:0 });
+    $("mid").textContent = f(d.c, dd); $("mid").className = "mid " + (up ? "u" : "d");
   }
 
-  function legend(i){
-    const k = state.c[i]; if (!k) return;
-    const d = dec(k.c), cl = k.c >= k.o ? "up" : "down";
-    const s = state.st[i], r = state.rsi[i], q = state.qs[i];
-    const OB = +$("ob").value || 70, OS = +$("os").value || 30;
-    const zone = r == null ? "" : r >= OB ? " Overbought" : r <= OS ? " Oversold" : "";
-    $("legend").innerHTML =
-      `<span>${new Date(k.t).toLocaleString([], {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</span>` +
-      `<span>O <b class="${cl}">${fmt(k.o,d)}</b></span><span>H <b class="${cl}">${fmt(k.h,d)}</b></span>` +
-      `<span>L <b class="${cl}">${fmt(k.l,d)}</b></span><span>C <b class="${cl}">${fmt(k.c,d)}</b></span><br>` +
-      `<span style="color:${s ? (s.d===1?"var(--up)":"var(--down)") : "var(--mute)"}">Supertrend ${s ? fmt(s.v,d) : "--"}</span>` +
-      `<span style="color:var(--gold)">RSI ${r != null ? r.toFixed(1) : "--"}${zone}</span>` +
-      `<span style="color:#5b8def">QStick ${q != null ? fmt(q, d) : "--"}</span>`;
+  function book(d){
+    const N = 12, dd = dec(S.last || +d.bids[0][0]);
+    const side = (arr, cls) => {
+      let cum = 0; const rows = arr.slice(0, N).map(([p, a]) => { cum += +a; return [p, a, cum]; });
+      const mx = cum || 1;
+      return rows.map(([p, a, c]) =>
+        `<div class="row ${cls}" style="--w:${(c / mx * 100).toFixed(0)}%"><span class="${cls === "a" ? "d" : "u"}">${f(p, dd)}</span><span>${(+a).toFixed(4)}</span><span>${c.toFixed(3)}</span></div>`);
+    };
+    $("asks").innerHTML = side(d.asks, "a").reverse().join("");
+    $("bids").innerHTML = side(d.bids, "b").join("");
   }
 
-  /* ---------- drawing ---------- */
+  function trades(){
+    const dd = dec(S.last || 1);
+    $("tr").innerHTML = S.tr.map(t =>
+      `<div class="row t"><span class="${t.m ? "d" : "u"}">${f(t.p, dd)}</span><span>${(+t.q).toFixed(4)}</span><span>${new Date(t.T).toLocaleTimeString([], {hour12:false})}</span></div>`).join("");
+  }
+
+  /* ---- chart ---- */
   function draw(){
-    const dpr = window.devicePixelRatio || 1;
-    const W = cv.clientWidth, H = cv.clientHeight;
-    if (!W || !H) return;
-    if (cv.width !== Math.round(W*dpr) || cv.height !== Math.round(H*dpr)){
-      cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
-    }
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    ctx.clearRect(0,0,W,H);
-    const c = state.c; if (!c.length) return;
-
-    const axisW = 58, timeH = 18, gap = 8;
-    const body = H - timeH;
-    const rsiH = Math.max(44, body * 0.14);   // height of each lower pane (RSI, QStick)
-    const mainH = body - 2 * (rsiH + gap);
-    const plotW = W - axisW;
-
-    const end = c.length - state.off;
-    const start = Math.max(0, end - state.count);
-    const cw = plotW / state.count;
-    const X = i => (i - (end - state.count) + 0.5) * cw;
-
-    // price range
-    let hi = -Infinity, lo = Infinity, vmax = 0;
+    const dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight, c = S.c;
+    if (!W || !H || !c.length) return;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const aw = 54, th = 16, gap = 6, body = H - th, ph = Math.max(40, body * .14), mh = body - 2 * (ph + gap), pw = W - aw;
+    const end = c.length - S.off, start = Math.max(0, end - S.n), cw = pw / S.n;
+    const X = i => (i - (end - S.n) + .5) * cw;
+    let hi = -1e18, lo = 1e18, vm = 0;
     for (let i = start; i < end; i++){
-      hi = Math.max(hi, c[i].h); lo = Math.min(lo, c[i].l); vmax = Math.max(vmax, c[i].v);
-      const s = state.st[i];
-      if (s){ hi = Math.max(hi, s.v); lo = Math.min(lo, s.v); }
+      hi = Math.max(hi, c[i].h); lo = Math.min(lo, c[i].l); vm = Math.max(vm, c[i].v);
+      const s = S.st[i]; if (s){ hi = Math.max(hi, s.v); lo = Math.min(lo, s.v); }
     }
-    const pad = (hi - lo) * 0.08 || 1; hi += pad; lo -= pad;
-    const volH = mainH * 0.16;
-    const Y = p => 4 + (hi - p) / (hi - lo) * (mainH - 8 - volH * 0.6);
-    const d = dec(c[end-1].c);
+    const pad = (hi - lo) * .08 || 1; hi += pad; lo -= pad;
+    const vh = mh * .16, Y = p => 4 + (hi - p) / (hi - lo) * (mh - 8 - vh * .6), d = dec(c[end-1].c);
+    ctx.font = "11px system-ui"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
 
-    ctx.font = "11px system-ui,sans-serif";
-    ctx.textBaseline = "middle";
+    const tag = (y, txt, col) => { ctx.fillStyle = col; ctx.fillRect(pw, y - 8, aw, 16); ctx.fillStyle = "#0b0e11"; ctx.fillText(txt, pw + 3, y); };
+    const dash = (y, col, lab) => {
+      ctx.setLineDash([3, 3]); ctx.strokeStyle = col; ctx.globalAlpha = .6; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(pw, y); ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha = 1; if (lab != null){ ctx.fillStyle = col; ctx.fillText(lab, pw + 4, y); }
+    };
+    const line = (arr, Yf, col) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath(); let b = 0;
+      for (let i = start; i < end; i++){ const v = arr[i]; if (v == null) continue; b ? ctx.lineTo(X(i), Yf(v)) : ctx.moveTo(X(i), Yf(v)); b = 1; }
+      ctx.stroke();
+    };
 
     // grid + price axis
-    ctx.strokeStyle = "#1e2329"; ctx.lineWidth = 1; ctx.fillStyle = "#848e9c"; ctx.textAlign = "left";
+    ctx.lineWidth = 1;
     for (let g = 0; g <= 4; g++){
-      const p = lo + (hi - lo) * g / 4, y = Math.round(Y(p)) + 0.5;
-      if (y < 6 || y > mainH - 6) continue;
-      ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(plotW,y); ctx.stroke();
-      ctx.fillText(fmt(p, d), plotW + 5, y);
+      const p = lo + (hi - lo) * g / 4, y = Math.round(Y(p)) + .5; if (y < 6 || y > mh - 6) continue;
+      ctx.strokeStyle = "#1e2329"; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(pw, y); ctx.stroke();
+      ctx.fillStyle = "#848e9c"; ctx.fillText(f(p, d), pw + 4, y);
     }
-
-    // volume
+    // volume + candles
     for (let i = start; i < end; i++){
-      const k = c[i], h = vmax ? k.v / vmax * volH : 0;
-      ctx.fillStyle = k.c >= k.o ? "rgba(14,203,129,.28)" : "rgba(246,70,93,.28)";
-      ctx.fillRect(X(i) - cw*0.35, mainH - h, cw*0.7, h);
+      const k = c[i], up = k.c >= k.o, col = up ? "#0ecb81" : "#f6465d", x = X(i), h = vm ? k.v / vm * vh : 0;
+      ctx.fillStyle = up ? "rgba(14,203,129,.28)" : "rgba(246,70,93,.28)"; ctx.fillRect(x - cw * .35, mh - h, cw * .7, h);
+      ctx.strokeStyle = ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, Y(k.h)); ctx.lineTo(x, Y(k.l)); ctx.stroke();
+      const y1 = Y(Math.max(k.o, k.c)), y2 = Y(Math.min(k.o, k.c));
+      ctx.fillRect(x - cw * .35, y1, cw * .7, Math.max(1, y2 - y1));
     }
-
-    // candles
+    // supertrend (coloured runs)
+    ctx.lineWidth = 2; let run = null;
+    const flush = () => { if (run && run.p.length > 1){ ctx.strokeStyle = run.d === 1 ? "#0ecb81" : "#f6465d"; ctx.beginPath(); run.p.forEach((p, j) => j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); } };
     for (let i = start; i < end; i++){
-      const k = c[i], col = k.c >= k.o ? "#0ecb81" : "#f6465d", x = X(i);
-      ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(x, Y(k.h)); ctx.lineTo(x, Y(k.l)); ctx.stroke();
-      const y1 = Y(Math.max(k.o,k.c)), y2 = Y(Math.min(k.o,k.c));
-      ctx.fillRect(x - cw*0.35, y1, cw*0.7, Math.max(1, y2 - y1));
-    }
-
-    // supertrend: separate colored runs
-    ctx.lineWidth = 2; ctx.lineJoin = "round";
-    let run = null;
-    const flush = () => { if (run && run.pts.length > 1){
-      ctx.strokeStyle = run.d === 1 ? "#0ecb81" : "#f6465d";
-      ctx.beginPath(); run.pts.forEach((p,j) => j ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.stroke();
-    } };
-    for (let i = start; i < end; i++){
-      const s = state.st[i]; if (!s){ flush(); run = null; continue; }
-      if (!run || run.d !== s.d){ flush(); run = { d:s.d, pts:[] }; }
-      run.pts.push([X(i), Y(s.v)]);
+      const s = S.st[i]; if (!s){ flush(); run = null; continue; }
+      if (!run || run.d !== s.d){ flush(); run = { d:s.d, p:[] }; }
+      run.p.push([X(i), Y(s.v)]);
     }
     flush();
-
-    // last price line
-    const lc = c[end-1], ly = Y(lc.c), up = lc.c >= lc.o;
-    ctx.setLineDash([3,3]); ctx.strokeStyle = up ? "#0ecb81" : "#f6465d"; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(0,ly); ctx.lineTo(plotW,ly); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = up ? "#0ecb81" : "#f6465d";
-    ctx.fillRect(plotW, ly - 9, axisW, 18);
-    ctx.fillStyle = "#0b0e11"; ctx.fillText(fmt(lc.c, d), plotW + 4, ly);
+    // last price
+    const lc = c[end-1], up = lc.c >= lc.o; ctx.lineWidth = 1;
+    dash(Y(lc.c), up ? "#0ecb81" : "#f6465d"); tag(Y(lc.c), f(lc.c, d), up ? "#0ecb81" : "#f6465d");
 
     // RSI pane
-    const rt = mainH + gap, rY = v => rt + 4 + (100 - v) / 100 * (rsiH - 8);
-    ctx.strokeStyle = "#1e2329"; ctx.lineWidth = 1;
-    ctx.strokeRect(0.5, rt + 0.5, plotW - 1, rsiH - 1);
-
-    const OB = +$("ob").value || 70, OS = +$("os").value || 30;
-    ctx.fillStyle = "rgba(246,70,93,.10)"; ctx.fillRect(0, rY(100), plotW, rY(OB) - rY(100));
-    ctx.fillStyle = "rgba(14,203,129,.10)"; ctx.fillRect(0, rY(OS), plotW, rY(0) - rY(OS));
-    ctx.setLineDash([3,3]);
-    [[OS,"#0ecb81"],[50,"#848e9c"],[OB,"#f6465d"]].forEach(([v,col]) => {
-      ctx.strokeStyle = col; ctx.globalAlpha = .6;
-      ctx.beginPath(); ctx.moveTo(0,rY(v)); ctx.lineTo(plotW,rY(v)); ctx.stroke();
-      ctx.globalAlpha = 1; ctx.fillStyle = col; ctx.fillText(v, plotW + 5, rY(v)); });
-    ctx.setLineDash([]);
-
-    ctx.strokeStyle = "#f0b90b"; ctx.lineWidth = 1.5; ctx.beginPath();
-    let began = false;
-    for (let i = start; i < end; i++){
-      const r = state.rsi[i]; if (r == null) continue;
-      began ? ctx.lineTo(X(i), rY(r)) : ctx.moveTo(X(i), rY(r)); began = true;
-    }
-    ctx.stroke();
-
-    const lr = state.rsi[end-1];
-    if (lr != null){
-      ctx.fillStyle = lr >= OB ? "#f6465d" : lr <= OS ? "#0ecb81" : "#f0b90b";
-      ctx.fillRect(plotW, rY(lr) - 8, axisW, 16);
-      ctx.fillStyle = "#0b0e11"; ctx.fillText(lr.toFixed(1), plotW + 4, rY(lr));
-    }
-    ctx.textAlign = "left"; ctx.fillStyle = "#848e9c";
-    ctx.fillText("RSI " + (+$("rp").value || 14), 6, rt + 9);
+    const rt = mh + gap, rY = v => rt + 4 + (100 - v) / 100 * (ph - 8);
+    ctx.strokeStyle = "#1e2329"; ctx.strokeRect(.5, rt + .5, pw - 1, ph - 1);
+    ctx.fillStyle = "rgba(246,70,93,.10)"; ctx.fillRect(0, rY(100), pw, rY(70) - rY(100));
+    ctx.fillStyle = "rgba(14,203,129,.10)"; ctx.fillRect(0, rY(30), pw, rY(0) - rY(30));
+    dash(rY(30), "#0ecb81", 30); dash(rY(50), "#848e9c", 50); dash(rY(70), "#f6465d", 70);
+    line(S.rs, rY, "#f0b90b");
+    const lr = S.rs[end-1]; if (lr != null) tag(rY(lr), lr.toFixed(1), lr >= 70 ? "#f6465d" : lr <= 30 ? "#0ecb81" : "#f0b90b");
+    ctx.fillStyle = "#848e9c"; ctx.fillText("RSI " + R, 6, rt + 9);
 
     // QStick pane
-    const qt = rt + rsiH + gap;
-    ctx.strokeStyle = "#1e2329"; ctx.lineWidth = 1;
-    ctx.strokeRect(0.5, qt + 0.5, plotW - 1, rsiH - 1);
-    let qm = 0;
-    for (let i = start; i < end; i++) if (state.qs[i] != null) qm = Math.max(qm, Math.abs(state.qs[i]));
+    const qt = rt + ph + gap; let qm = 0;
+    for (let i = start; i < end; i++) if (S.qs[i] != null) qm = Math.max(qm, Math.abs(S.qs[i]));
     qm = qm || 1;
-    const qY = v => qt + rsiH / 2 - v / qm * (rsiH / 2 - 6);
-    ctx.setLineDash([3,3]); ctx.strokeStyle = "#848e9c"; ctx.globalAlpha = .6;
-    ctx.beginPath(); ctx.moveTo(0, qY(0)); ctx.lineTo(plotW, qY(0)); ctx.stroke();
-    ctx.setLineDash([]); ctx.globalAlpha = 1;
-    ctx.fillStyle = "#848e9c"; ctx.fillText("0", plotW + 5, qY(0));
+    const qY = v => qt + ph / 2 - v / qm * (ph / 2 - 6);
+    ctx.strokeStyle = "#1e2329"; ctx.strokeRect(.5, qt + .5, pw - 1, ph - 1);
+    dash(qY(0), "#848e9c", 0);
     for (let i = start; i < end; i++){
-      const q = state.qs[i]; if (q == null) continue;
-      const y = qY(q), y0 = qY(0);
-      ctx.fillStyle = q >= 0 ? "rgba(14,203,129,.55)" : "rgba(246,70,93,.55)";
-      ctx.fillRect(X(i) - cw*0.35, Math.min(y, y0), cw*0.7, Math.max(1, Math.abs(y - y0)));
+      const v = S.qs[i]; if (v == null) continue;
+      ctx.fillStyle = v >= 0 ? "rgba(14,203,129,.55)" : "rgba(246,70,93,.55)";
+      ctx.fillRect(X(i) - cw * .35, Math.min(qY(v), qY(0)), cw * .7, Math.max(1, Math.abs(qY(v) - qY(0))));
     }
-    ctx.strokeStyle = "#5b8def"; ctx.lineWidth = 1.5; ctx.beginPath(); began = false;
-    for (let i = start; i < end; i++){
-      const q = state.qs[i]; if (q == null) continue;
-      began ? ctx.lineTo(X(i), qY(q)) : ctx.moveTo(X(i), qY(q)); began = true;
-    }
-    ctx.stroke();
-    const lq = state.qs[end-1];
-    if (lq != null){
-      ctx.fillStyle = lq >= 0 ? "#0ecb81" : "#f6465d";
-      ctx.fillRect(plotW, qY(lq) - 8, axisW, 16);
-      ctx.fillStyle = "#0b0e11"; ctx.fillText(fmt(lq, d), plotW + 4, qY(lq));
-    }
-    ctx.fillStyle = "#848e9c";
-    ctx.fillText("QStick " + (+$("qp").value || 8), 6, qt + 9);
+    line(S.qs, qY, "#5b8def");
+    const lq = S.qs[end-1]; if (lq != null) tag(qY(lq), f(lq, d), lq >= 0 ? "#0ecb81" : "#f6465d");
+    ctx.fillStyle = "#848e9c"; ctx.fillText("QStick " + Q, 6, qt + 9);
 
     // time axis
-    ctx.fillStyle = "#848e9c"; ctx.textAlign = "center";
-    const every = Math.max(1, Math.round(70 / cw));
+    ctx.textAlign = "center"; const ev = Math.max(1, Math.round(70 / cw));
     for (let i = start; i < end; i++){
-      if ((end - 1 - i) % every) continue;
-      const t = new Date(c[i].t);
-      const lab = state.tf === "1d" ? t.toLocaleDateString([], {day:"2-digit",month:"short"})
-        : t.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",hour12:false});
-      ctx.fillText(lab, X(i), H - timeH / 2);
+      if ((end - 1 - i) % ev) continue; const t = new Date(c[i].t);
+      ctx.fillText(S.tf === "1d" ? t.toLocaleDateString([], {day:"2-digit", month:"short"}) : t.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", hour12:false}), X(i), H - th / 2);
     }
 
-    // crosshair
-    if (state.cross != null && state.cross >= start && state.cross < end){
-      const x = X(state.cross);
-      ctx.setLineDash([4,4]); ctx.strokeStyle = "#848e9c"; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,body); ctx.stroke(); ctx.setLineDash([]);
-      legend(state.cross);
-    } else legend(end - 1);
-
-    state._geo = { start, end, cw, plotW, X };
+    const s = S.st[end-1];
+    $("lg").innerHTML = (s ? `Supertrend <b class="${s.d === 1 ? "u" : "d"}">${s.d === 1 ? "Buy" : "Sell"}</b>` : "") +
+      (lr != null ? ` &nbsp;RSI <b>${lr.toFixed(1)}</b>${lr >= 70 ? " <b class='d'>Overbought</b>" : lr <= 30 ? " <b class='u'>Oversold</b>" : ""}` : "") +
+      (lq != null ? ` &nbsp;QStick <b class="${lq >= 0 ? "u" : "d"}">${f(lq, d)}</b>` : "");
   }
 
-  /* ---------- touch / mouse gestures ---------- */
-  const pts = new Map(); let lastX = 0, pinch = 0, moved = false;
-  const clamp = () => {
-    state.count = Math.min(400, Math.max(15, state.count));
-    state.off = Math.min(Math.max(0, state.off), Math.max(0, state.c.length - 20));
+  /* ---- gestures: drag to pan, pinch to zoom ---- */
+  const pts = new Map(); let lx = 0, pd = 0;
+  const clamp = () => { S.n = Math.min(400, Math.max(15, S.n)); S.off = Math.min(Math.max(0, S.off), Math.max(0, S.c.length - 20)); };
+  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, e.clientX); lx = e.clientX; if (pts.size === 2){ const [a, b] = [...pts.values()]; pd = Math.abs(a - b); } };
+  cv.onpointermove = e => {
+    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, e.clientX);
+    if (pts.size === 2){ const [a, b] = [...pts.values()], dist = Math.abs(a - b); if (pd) S.n *= pd / Math.max(dist, 1); pd = dist; clamp(); draw(); return; }
+    const cw = (cv.clientWidth - 54) / S.n, st = Math.round((e.clientX - lx) / cw);
+    if (st){ S.off += st; lx += st * cw; clamp(); draw(); }
   };
-  cv.addEventListener("pointerdown", e => {
-    cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, e.clientX);
-    lastX = e.clientX; moved = false;
-    if (pts.size === 2){ const [a,b] = [...pts.values()]; pinch = Math.abs(a-b); }
-  });
-  cv.addEventListener("pointermove", e => {
-    if (!pts.has(e.pointerId)) return;
-    pts.set(e.pointerId, e.clientX);
-    if (pts.size === 2){
-      const [a,b] = [...pts.values()], dist = Math.abs(a-b);
-      if (pinch > 0){ state.count = state.count * pinch / Math.max(dist, 1); }
-      pinch = dist; moved = true; clamp(); draw(); return;
-    }
-    const dx = e.clientX - lastX;
-    if (Math.abs(dx) > 2) moved = true;
-    const cw = (cv.clientWidth - 58) / state.count;
-    const steps = Math.round(dx / cw);
-    if (steps){ state.off += steps; lastX += steps * cw; state.cross = null; clamp(); draw(); }
-  });
-  const up = e => {
-    if (pts.size === 1 && !moved && state._geo){
-      const g = state._geo;
-      const i = Math.round((e.clientX - cv.getBoundingClientRect().left) / g.cw - 0.5) + (g.end - state.count);
-      state.cross = (state.cross === i || i < g.start || i >= g.end) ? null : i;
-      draw();
-    }
-    pts.delete(e.pointerId); pinch = 0;
-  };
-  cv.addEventListener("pointerup", up);
-  cv.addEventListener("pointercancel", e => { pts.delete(e.pointerId); pinch = 0; });
-  cv.addEventListener("wheel", e => { e.preventDefault(); state.count *= e.deltaY > 0 ? 1.1 : 0.9; clamp(); draw(); }, { passive:false });
+  cv.onpointerup = cv.onpointercancel = e => { pts.delete(e.pointerId); pd = 0; };
+  cv.addEventListener("wheel", e => { e.preventDefault(); S.n *= e.deltaY > 0 ? 1.1 : .9; clamp(); draw(); }, { passive:false });
+  new ResizeObserver(draw).observe(cv);
 
-  new ResizeObserver(draw).observe($("wrap"));
-
-  mountTV();   // tab 1 opens first
+  load();
 })();
 </script>
 </body>
