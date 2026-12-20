@@ -1,7 +1,7 @@
 {
   "name": "HONCHO",
-  "short_name": "ഹോഞ്ചോ",
-  "description": "HONCHO real-time SuperTrend chart with CALL/PUT signals, daily counters, and calling bell alerts.",
+  "short_name": "HONCHO",
+  "description": "HONCHO real-time ETH SuperTrend chart with CALL/PUT signals, daily counters, and calling bell alerts.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
